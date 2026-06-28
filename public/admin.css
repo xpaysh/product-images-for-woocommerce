@@ -1,0 +1,16 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+.product-images-wrap { max-width: 960px; }
+.product-images-hero { font-size: 15px; color: #555; }
+.product-images-status { padding: 12px 16px; background: #fff; border: 1px solid #e0e0e0; margin: 16px 0; border-radius: 6px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.product-images-pill { background: #eef2ff; color: #4338ca; padding: 3px 10px; border-radius: 999px; font-size: 12px; }
+.product-images-pill-ok { background: #ecfdf5; color: #047857; }
+.product-images-pill-warn { background: #fef3c7; color: #92400e; }
+.product-images-usage { color: #555; font-size: 13px; }
+.product-images-features, .product-images-moat { columns: 2; column-gap: 24px; }
+.product-images-features li, .product-images-moat li { break-inside: avoid; }
+.product-images-score { font-size: 28px; font-weight: 700; padding: 8px 12px; border-radius: 6px; display: inline-block; margin-bottom: 12px; }
+.product-images-score-ok { background: #ecfdf5; color: #047857; }
+.product-images-score-warn { background: #fef3c7; color: #92400e; }
+.product-images-score-bad { background: #fef2f2; color: #b91c1c; }
+.product-images-findings { padding-left: 18px; }
+.product-images-findings li { margin-bottom: 6px; font-size: 12px; }

@@ -1,0 +1,84 @@
+<?php
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+if (!defined('ABSPATH')) { exit; }
+
+require_once PRODUCT_IMAGES_DIR . 'includes/lib/class-product-images-image-tools.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/lib/class-product-images-job-queue.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/lib/class-product-images-perceptual-hash.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/providers/class-product-images-provider-replicate.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/providers/class-product-images-provider-xpay-managed.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-bg-remover.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-scene-gen.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-enhancer.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-alt-text.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-flipper.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-format-aware-delivery.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-auto-crop.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-audit.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-ocr.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-upload-compliance.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-dedupe.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-video-block.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/admin/class-product-images-admin-page.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/admin/class-product-images-audit-meta-box.php';
+
+class Product_Images_Plugin {
+	private static $instance = null;
+
+	public static function instance() {
+		if (self::$instance === null) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	private function __construct() {
+		// Always-on local features (no account, no API).
+		Product_Images_Format_Aware_Delivery::boot();
+		Product_Images_Flipper::boot();
+		Product_Images_Upload_Compliance::boot();
+		Product_Images_Audit::boot();
+		Product_Images_OCR::boot();
+		Product_Images_Dedupe::boot();
+		Product_Images_Video_Block::boot();
+		Product_Images_Job_Queue::boot();
+
+		// AI features — only register hooks if the merchant has wired auth.
+		Product_Images_BG_Remover::boot();
+		Product_Images_Scene_Gen::boot();
+		Product_Images_Enhancer::boot();
+		Product_Images_Alt_Text::boot();
+		Product_Images_Auto_Crop::boot();
+
+		Product_Images_Admin_Page::boot();
+		Product_Images_Audit_Meta_Box::boot();
+	}
+
+	public static function activate() {
+		Product_Images_Job_Queue::create_table();
+		if (!wp_next_scheduled('product_images_cron_jobs_tick')) {
+			wp_schedule_event(time() + 60, 'every_minute', 'product_images_cron_jobs_tick');
+		}
+		flush_rewrite_rules();
+	}
+
+	public static function deactivate() {
+		wp_clear_scheduled_hook('product_images_cron_jobs_tick');
+	}
+
+	// Returns the auth state: 'managed' (xpay token set), 'byo' (Replicate key set), or 'none'.
+	public static function auth_mode() {
+		$opts = get_option('product_images_settings', []);
+		if (!empty($opts['xpay_token'])) return 'managed';
+		if (!empty($opts['replicate_key'])) return 'byo';
+		return 'none';
+	}
+}
+
+add_filter('cron_schedules', function ($s) {
+	if (empty($s['every_minute'])) {
+		$s['every_minute'] = ['interval' => 60, 'display' => 'Every minute'];
+	}
+	return $s;
+});
