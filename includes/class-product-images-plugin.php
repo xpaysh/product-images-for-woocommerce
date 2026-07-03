@@ -7,8 +7,8 @@ require_once PRODUCT_IMAGES_DIR . 'includes/lib/class-product-images-image-tools
 require_once PRODUCT_IMAGES_DIR . 'includes/lib/class-product-images-job-queue.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/lib/class-product-images-perceptual-hash.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/lib/class-product-images-install-ping.php';
-require_once PRODUCT_IMAGES_DIR . 'includes/providers/class-product-images-provider-replicate.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/providers/class-product-images-provider-xpay-managed.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/lib/class-product-images-managed.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-bg-remover.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-scene-gen.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-enhancer.php';
@@ -83,12 +83,11 @@ class Product_Images_Plugin {
 		Product_Images_Install_Ping::ping('deactivate');
 	}
 
-	// Returns the auth state: 'managed' (xpay token set), 'byo' (Replicate key set), or 'none'.
+	// Returns the auth state: 'managed' (xpay token set) or 'none'. AI features
+	// run only through the managed backend — no key ever lives in wp_options.
 	public static function auth_mode() {
 		$opts = get_option('product_images_settings', []);
-		if (!empty($opts['xpay_token'])) return 'managed';
-		if (!empty($opts['replicate_key'])) return 'byo';
-		return 'none';
+		return !empty($opts['xpay_token']) ? 'managed' : 'none';
 	}
 }
 

@@ -1,14 +1,15 @@
 <?php
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Marketplace-feed aspect-ratio auto-crop (1:1 GMC, 4:5 Pinterest, 16:9 video).
-// Subject mask via Replicate cjwbw/rembg (counts as 1 unit); crop is local.
+// The subject mask comes from the managed backend (bg_remove, 1 unit); the crop
+// itself is local. Async: backend returns a cutout, finish() crops it.
 if (!defined('ABSPATH')) { exit; }
 
 class Product_Images_Auto_Crop {
 
 	public static function boot() {
 		add_action('wp_ajax_product_images_auto_crop', [__CLASS__, 'ajax_run']);
-		add_filter('product_images_run_job', [__CLASS__, 'run_job'], 10, 4);
+		add_filter('product_images_finish_job', [__CLASS__, 'finish_job'], 10, 6);
 	}
 
 	public static function ajax_run() {
@@ -16,31 +17,20 @@ class Product_Images_Auto_Crop {
 		if (!current_user_can('upload_files')) wp_send_json_error(['error' => 'forbidden'], 403);
 		$id = isset($_POST['attachment_id']) ? (int) wp_unslash($_POST['attachment_id']) : 0;
 		$ratio = isset($_POST['ratio']) ? sanitize_text_field(wp_unslash($_POST['ratio'])) : '1:1';
-		$res = self::process($id, $ratio);
+		$res = Product_Images_Managed::run('auto_crop', $id, ['ratio' => $ratio], 'default');
 		if (is_wp_error($res)) wp_send_json_error(['error' => $res->get_error_code(), 'message' => $res->get_error_message()]);
 		wp_send_json_success($res);
 	}
 
-	public static function process($attachment_id, $ratio = '1:1') {
-		$url = wp_get_attachment_url($attachment_id);
+	// $output = the cutout PNG url from bg_remove; crop the ORIGINAL to $ratio
+	// using the cutout's subject bounding box.
+	public static function finish($attachment_id, $output, $tier, $extra) {
+		$ratio = isset($extra['ratio']) ? (string) $extra['ratio'] : '1:1';
 		$path = get_attached_file($attachment_id);
-		if (!$url || !$path) return new WP_Error('product_images_no_attachment', 'attachment not found');
-
-		// Step 1: subject mask via bg_remove (managed or BYO). 1 unit.
-		$mode = Product_Images_Plugin::auth_mode();
-		$mask_url = null;
-		if ($mode === 'managed') {
-			$res = Product_Images_Provider_Xpay_Managed::call('bg_remove', ['image_url' => $url]);
-			if (!is_wp_error($res)) $mask_url = is_array($res['output']) ? $res['output'][0] : $res['output'];
-		} elseif ($mode === 'byo') {
-			$res = Product_Images_Provider_Replicate::call('bg_remove', ['image_url' => $url]);
-			if (!is_wp_error($res)) $mask_url = is_array($res['output']) ? $res['output'][0] : $res['output'];
-		}
-
-		// Step 2: detect subject bbox from the cutout PNG (alpha != 0 region).
+		if (!$path) return new WP_Error('product_images_no_attachment', 'attachment not found');
+		$mask_url = is_array($output) ? (isset($output[0]) ? $output[0] : null) : $output;
 		$bbox = $mask_url ? self::bbox_from_cutout($mask_url) : null;
 
-		// Step 3: crop locally.
 		$editor = Product_Images_Image_Tools::crop_to_aspect($path, $ratio, $bbox);
 		if (is_wp_error($editor)) return $editor;
 		$filename = 'crop-' . sanitize_key($ratio) . '-' . $attachment_id . '.jpg';
@@ -48,6 +38,11 @@ class Product_Images_Auto_Crop {
 		if (is_wp_error($saved)) return $saved;
 		update_post_meta($attachment_id, '_product_images_crop_' . sanitize_key($ratio), esc_url_raw($saved['url']));
 		return $saved;
+	}
+
+	public static function finish_job($null, $feature, $image_id, $output, $tier, $extra) {
+		if ($feature !== 'auto_crop') return $null;
+		return self::finish($image_id, $output, $tier, $extra);
 	}
 
 	private static function bbox_from_cutout($remote_url) {
@@ -74,10 +69,5 @@ class Product_Images_Auto_Crop {
 		imagedestroy($img); wp_delete_file($tmp);
 		if ($maxx <= $minx || $maxy <= $miny) return null;
 		return [$minx, $miny, $maxx - $minx, $maxy - $miny];
-	}
-
-	public static function run_job($null, $feature, $image_id, $payload) {
-		if ($feature !== 'auto_crop') return $null;
-		return self::process($image_id, isset($payload['ratio']) ? $payload['ratio'] : '1:1');
 	}
 }

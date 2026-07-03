@@ -96,9 +96,6 @@ class Product_Images_Admin_Page {
 		if (!is_array($input)) {
 			return $out;
 		}
-		if (array_key_exists('replicate_key', $input)) {
-			$out['replicate_key'] = sanitize_text_field($input['replicate_key']);
-		}
 		if (array_key_exists('xpay_token', $input)) {
 			$out['xpay_token'] = sanitize_text_field($input['xpay_token']);
 		}
@@ -169,8 +166,6 @@ class Product_Images_Admin_Page {
 							?>
 						</span>
 					<?php endif; ?>
-				<?php elseif ($mode === 'byo'): ?>
-					<span class="product-images-pill"><?php esc_html_e('BYO Replicate key', 'product-images-for-woocommerce'); ?></span>
 				<?php else: ?>
 					<span class="product-images-pill product-images-pill-warn"><?php esc_html_e('Not connected — AI features off', 'product-images-for-woocommerce'); ?></span>
 					<a class="button" href="<?php echo esc_url(self::settings_url('ai-features')); ?>"><?php esc_html_e('Connect AI features', 'product-images-for-woocommerce'); ?></a>
@@ -242,14 +237,7 @@ class Product_Images_Admin_Page {
 						<?php else: ?>
 							<a class="button button-primary" href="<?php echo esc_url(self::onboard_url()); ?>"><?php esc_html_e('Sign in (100 free images / month)', 'product-images-for-woocommerce'); ?></a>
 						<?php endif; ?>
-						<p class="description"><?php esc_html_e('Opens a plugin-named sign-in page on app.xpay.sh; returns here with a signed token.', 'product-images-for-woocommerce'); ?></p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><?php esc_html_e('Or bring your own Replicate key', 'product-images-for-woocommerce'); ?></th>
-					<td>
-						<input type="password" name="product_images_settings[replicate_key]" value="<?php echo esc_attr(isset($opts['replicate_key']) ? $opts['replicate_key'] : ''); ?>" class="regular-text" autocomplete="off" />
-						<p class="description"><?php esc_html_e('Unlimited use — you pay Replicate directly. Get a key at replicate.com/account.', 'product-images-for-woocommerce'); ?></p>
+						<p class="description"><?php esc_html_e('Opens a plugin-named sign-in page on app.xpay.sh; returns here with a signed token. We handle the AI infrastructure — no API key is stored on your site.', 'product-images-for-woocommerce'); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -341,7 +329,7 @@ class Product_Images_Admin_Page {
 		</form>
 		<hr />
 		<h3><?php esc_html_e('What AI features send', 'product-images-for-woocommerce'); ?></h3>
-		<p class="description"><?php esc_html_e('When you use an AI feature, the image URL you choose is sent to Replicate (or to xpay for the managed tier, which proxies to Replicate). Bundle-pack purchases go through Stripe Checkout. The always-on features on the Dashboard make no network calls.', 'product-images-for-woocommerce'); ?></p>
+		<p class="description"><?php esc_html_e('When you use an AI feature, the image URL you choose is sent to xpay’s API, which runs the model on Replicate and meters your quota — no AI provider key is stored on your site. Bundle-pack purchases go through Stripe Checkout. The always-on features on the Dashboard make no network calls.', 'product-images-for-woocommerce'); ?></p>
 		<hr />
 		<h3><?php esc_html_e('Site identity', 'product-images-for-woocommerce'); ?></h3>
 		<table class="form-table" role="presentation">

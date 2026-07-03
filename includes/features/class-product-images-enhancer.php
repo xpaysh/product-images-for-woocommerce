@@ -1,11 +1,12 @@
 <?php
 // SPDX-License-Identifier: GPL-2.0-or-later
+// AI image enhancer (managed, async).
 if (!defined('ABSPATH')) { exit; }
 
 class Product_Images_Enhancer {
 	public static function boot() {
 		add_action('wp_ajax_product_images_enhance', [__CLASS__, 'ajax_enhance']);
-		add_filter('product_images_run_job', [__CLASS__, 'run_job'], 10, 4);
+		add_filter('product_images_finish_job', [__CLASS__, 'finish_job'], 10, 6);
 	}
 
 	public static function ajax_enhance() {
@@ -13,32 +14,22 @@ class Product_Images_Enhancer {
 		if (!current_user_can('upload_files')) wp_send_json_error(['error' => 'forbidden'], 403);
 		$id = isset($_POST['attachment_id']) ? (int) wp_unslash($_POST['attachment_id']) : 0;
 		$scale = isset($_POST['scale']) ? max(2, min(4, (int) wp_unslash($_POST['scale']))) : 2;
-		$res = self::process($id, $scale);
+		$tier = (isset($_POST['tier']) && 'premium' === sanitize_key(wp_unslash($_POST['tier']))) ? 'premium' : 'default';
+		$res = Product_Images_Managed::run('enhance', $id, ['scale' => $scale], $tier);
 		if (is_wp_error($res)) wp_send_json_error(['error' => $res->get_error_code(), 'message' => $res->get_error_message()]);
 		wp_send_json_success($res);
 	}
 
-	public static function process($attachment_id, $scale = 2, $tier = 'default') {
-		$url = wp_get_attachment_url($attachment_id);
-		if (!$url) return new WP_Error('product_images_no_attachment', 'attachment not found');
-		$mode = Product_Images_Plugin::auth_mode();
-		$payload = ['image_url' => $url, 'scale' => $scale];
-		if ($mode === 'managed') {
-			$res = Product_Images_Provider_Xpay_Managed::call('enhance', array_merge($payload, ['tier' => $tier]));
-		} elseif ($mode === 'byo') {
-			$res = Product_Images_Provider_Replicate::call('enhance', $payload, $tier);
-		} else {
-			return new WP_Error('product_images_no_auth', 'sign in or paste a Replicate key');
-		}
-		if (is_wp_error($res)) return $res;
-		$out = is_array($res['output']) ? $res['output'][0] : $res['output'];
+	public static function finish($attachment_id, $output, $tier) {
+		$out = is_array($output) ? (isset($output[0]) ? $output[0] : null) : $output;
+		if (!$out) return new WP_Error('product_images_no_output', 'no output url');
 		update_post_meta($attachment_id, '_product_images_enhanced_url', esc_url_raw($out));
 		update_post_meta($attachment_id, '_product_images_enhanced_at', current_time('mysql', true));
 		return ['url' => $out, 'attachment_id' => $attachment_id];
 	}
 
-	public static function run_job($null, $feature, $image_id, $payload) {
+	public static function finish_job($null, $feature, $image_id, $output, $tier, $extra) {
 		if ($feature !== 'enhance') return $null;
-		return self::process($image_id, isset($payload['scale']) ? $payload['scale'] : 2, isset($payload['tier']) ? $payload['tier'] : 'default');
+		return self::finish($image_id, $output, $tier);
 	}
 }

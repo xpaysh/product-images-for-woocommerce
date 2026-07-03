@@ -51,14 +51,14 @@ class Product_Images_Remote_Jobs {
 			return ['sk' => $sk, 'status' => 'done', 'output_url' => '', 'error' => '', 'queued' => $queued];
 		}
 
+		// Explicit single-image job → hand to the LOCAL async queue (started +
+		// polled across cron ticks) rather than running inline. The backend job
+		// is "done" once it's accepted into the local pipeline.
 		$image_id = isset($job['attachment_id']) ? (int) $job['attachment_id'] : 0;
 		$payload = isset($job['payload']) && is_array($job['payload']) ? $job['payload'] : [];
-		$res = self::dispatch($feature, $image_id, $tier, $payload);
-		if (is_wp_error($res)) {
-			return ['sk' => $sk, 'status' => 'failed', 'error' => $res->get_error_message()];
-		}
-		$url = is_array($res) && isset($res['url']) ? $res['url'] : '';
-		return ['sk' => $sk, 'status' => 'done', 'output_url' => $url];
+		$payload['tier'] = $tier;
+		Product_Images_Job_Queue::enqueue($image_id, $feature, $payload);
+		return ['sk' => $sk, 'status' => 'done', 'output_url' => '', 'error' => '', 'queued' => 1];
 	}
 
 	// Resolve a dashboard scope directive to attachment ids and enqueue them into
@@ -101,25 +101,5 @@ class Product_Images_Remote_Jobs {
 			}
 		}
 		return array_keys($out);
-	}
-
-	private static function dispatch($feature, $image_id, $tier, $payload) {
-		switch ($feature) {
-			case 'bg_remove':
-				return Product_Images_BG_Remover::process($image_id, $tier);
-			case 'scene_gen':
-				$prompt = isset($payload['prompt']) ? (string) $payload['prompt'] : '';
-				return Product_Images_Scene_Gen::process($prompt, $image_id, $tier);
-			case 'enhance':
-				$scale = isset($payload['scale']) ? (int) $payload['scale'] : 2;
-				return Product_Images_Enhancer::process($image_id, $scale, $tier);
-			case 'alt_text':
-				return Product_Images_Alt_Text::process($image_id, $tier);
-			case 'auto_crop':
-				$ratio = isset($payload['ratio']) ? (string) $payload['ratio'] : '1:1';
-				return Product_Images_Auto_Crop::process($image_id, $ratio);
-			default:
-				return new WP_Error('product_images_unknown_feature', 'unknown feature: ' . $feature);
-		}
 	}
 }
