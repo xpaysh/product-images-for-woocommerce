@@ -14,7 +14,7 @@ class Product_Images_Audit {
 	public static function ajax_audit() {
 		check_ajax_referer('product_images_action', '_wpnonce');
 		if (!current_user_can('edit_products')) wp_send_json_error(['error' => 'forbidden'], 403);
-		$product_id = isset($_POST['product_id']) ? (int) $_POST['product_id'] : 0;
+		$product_id = isset($_POST['product_id']) ? (int) wp_unslash($_POST['product_id']) : 0;
 		if (!$product_id) wp_send_json_error(['error' => 'missing_product_id']);
 		wp_send_json_success(self::audit_product($product_id));
 	}
@@ -32,6 +32,7 @@ class Product_Images_Audit {
 			$path = get_attached_file($id);
 			$url = wp_get_attachment_url($id);
 			if (!$path || !file_exists($path)) continue;
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			$size = @getimagesize($path);
 			if (!$size) continue;
 			list($w, $h) = $size;
@@ -90,5 +91,52 @@ class Product_Images_Audit {
 			'findings' => array_slice($findings, 0, 10),
 			'image_count' => count($all),
 		];
+	}
+
+	/**
+	 * Compute a store-wide AI-shopper readiness rollup over a sample of
+	 * published products and push it to the dashboard. Runs on the weekly cron
+	 * in managed mode only. Sampling caps the cost on large catalogs.
+	 *
+	 * @return void
+	 */
+	public static function push_store_summary() {
+		if (!class_exists('Product_Images_Plugin') || Product_Images_Plugin::auth_mode() !== 'managed') {
+			return;
+		}
+		$ids = get_posts([
+			'post_type'      => 'product',
+			'post_status'    => 'publish',
+			'posts_per_page' => 200,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+		]);
+		if (empty($ids)) {
+			return;
+		}
+		$total = 0;
+		$sum = 0;
+		$failing = 0;
+		$by_channel = [];
+		foreach ($ids as $pid) {
+			$a = self::audit_product($pid);
+			if (isset($a['error'])) continue;
+			$total++;
+			$sum += (int) $a['score'];
+			if ((int) $a['score'] < 80) $failing++;
+			foreach ($a['findings'] as $f) {
+				$ch = isset($f['channel']) ? $f['channel'] : 'other';
+				$by_channel[$ch] = isset($by_channel[$ch]) ? $by_channel[$ch] + 1 : 1;
+			}
+		}
+		if ($total === 0) {
+			return;
+		}
+		Product_Images_Provider_Xpay_Managed::post('/product-images/audit/summary', [
+			'products'   => $total,
+			'avg_score'  => (int) round($sum / $total),
+			'failing'    => $failing,
+			'by_channel' => $by_channel,
+		]);
 	}
 }

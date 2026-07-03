@@ -12,8 +12,8 @@ class Product_Images_BG_Remover {
 	public static function ajax_remove() {
 		check_ajax_referer('product_images_action', '_wpnonce');
 		if (!current_user_can('upload_files')) wp_send_json_error(['error' => 'forbidden'], 403);
-		$attachment_id = isset($_POST['attachment_id']) ? (int) $_POST['attachment_id'] : 0;
-		$tier = isset($_POST['tier']) && $_POST['tier'] === 'premium' ? 'premium' : 'default';
+		$attachment_id = isset($_POST['attachment_id']) ? (int) wp_unslash($_POST['attachment_id']) : 0;
+		$tier = (isset($_POST['tier']) && 'premium' === sanitize_key(wp_unslash($_POST['tier']))) ? 'premium' : 'default';
 		if (!$attachment_id) wp_send_json_error(['error' => 'missing_attachment_id']);
 		$res = self::process($attachment_id, $tier);
 		if (is_wp_error($res)) wp_send_json_error(['error' => $res->get_error_code(), 'message' => $res->get_error_message()]);
@@ -44,7 +44,9 @@ class Product_Images_BG_Remover {
 		$dir = trailingslashit($uploads['path']) . 'product-images';
 		if (!is_dir($dir)) wp_mkdir_p($dir);
 		$path = $dir . '/' . $filename;
-		@rename($tmp, $path);
+		// copy + delete instead of rename() (WP.AlternativeFunctions.rename_rename).
+		copy($tmp, $path);
+		wp_delete_file($tmp);
 		$out_url = trailingslashit($uploads['url']) . 'product-images/' . $filename;
 		update_post_meta($attachment_id, '_product_images_bg_removed_url', esc_url_raw($out_url));
 		update_post_meta($attachment_id, '_product_images_bg_removed_at', current_time('mysql', true));

@@ -12,10 +12,5 @@ class Product_Images_Video_Block {
 		if (!function_exists('register_block_type')) return;
 		register_block_type(PRODUCT_IMAGES_DIR . 'blocks/shoppable-video');
 		register_block_type(PRODUCT_IMAGES_DIR . 'blocks/variation-flipper');
-		// model-viewer is opt-in (PRD §3 #12) — only register when enabled.
-		$opts = get_option('product_images_settings', []);
-		if (!empty($opts['enable_model_viewer'])) {
-			register_block_type(PRODUCT_IMAGES_DIR . 'blocks/model-viewer');
-		}
 	}
 }

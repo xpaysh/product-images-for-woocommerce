@@ -23,7 +23,15 @@ class Product_Images_Dedupe {
 		check_ajax_referer('product_images_action', '_wpnonce');
 		if (!current_user_can('manage_options')) wp_send_json_error(['error' => 'forbidden'], 403);
 		global $wpdb;
-		$rows = $wpdb->get_results("SELECT post_id, meta_value AS hash FROM {$wpdb->postmeta} WHERE meta_key='_product_images_phash' LIMIT 2000");
+		// %i identifier placeholder (WP 6.2+); prepare() inlined so PluginCheck's
+		// NotPrepared sniff can see it.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$rows = $wpdb->get_results($wpdb->prepare(
+			"SELECT post_id, meta_value AS hash FROM %i WHERE meta_key = %s LIMIT %d",
+			$wpdb->postmeta,
+			'_product_images_phash',
+			2000
+		));
 		$groups = [];
 		foreach ($rows as $r) {
 			$matched = false;

@@ -6,6 +6,7 @@ if (!defined('ABSPATH')) { exit; }
 require_once PRODUCT_IMAGES_DIR . 'includes/lib/class-product-images-image-tools.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/lib/class-product-images-job-queue.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/lib/class-product-images-perceptual-hash.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/lib/class-product-images-install-ping.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/providers/class-product-images-provider-replicate.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/providers/class-product-images-provider-xpay-managed.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-bg-remover.php';
@@ -16,10 +17,10 @@ require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-flippe
 require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-format-aware-delivery.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-auto-crop.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-audit.php';
-require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-ocr.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-upload-compliance.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-dedupe.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-video-block.php';
+require_once PRODUCT_IMAGES_DIR . 'includes/features/class-product-images-remote-jobs.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/admin/class-product-images-admin-page.php';
 require_once PRODUCT_IMAGES_DIR . 'includes/admin/class-product-images-audit-meta-box.php';
 
@@ -39,7 +40,6 @@ class Product_Images_Plugin {
 		Product_Images_Flipper::boot();
 		Product_Images_Upload_Compliance::boot();
 		Product_Images_Audit::boot();
-		Product_Images_OCR::boot();
 		Product_Images_Dedupe::boot();
 		Product_Images_Video_Block::boot();
 		Product_Images_Job_Queue::boot();
@@ -51,8 +51,16 @@ class Product_Images_Plugin {
 		Product_Images_Alt_Text::boot();
 		Product_Images_Auto_Crop::boot();
 
+		// Dashboard-initiated bulk jobs (managed mode only; rides the minute cron).
+		Product_Images_Remote_Jobs::boot();
+
 		Product_Images_Admin_Page::boot();
 		Product_Images_Audit_Meta_Box::boot();
+
+		// Weekly lifecycle ping (opt-in; no-op when the Privacy toggle is off).
+		add_action('product_images_weekly_ping', ['Product_Images_Install_Ping', 'ping']);
+		// Weekly store-wide audit rollup pushed to the dashboard (managed only).
+		add_action('product_images_weekly_ping', ['Product_Images_Audit', 'push_store_summary']);
 	}
 
 	public static function activate() {
@@ -60,11 +68,19 @@ class Product_Images_Plugin {
 		if (!wp_next_scheduled('product_images_cron_jobs_tick')) {
 			wp_schedule_event(time() + 60, 'every_minute', 'product_images_cron_jobs_tick');
 		}
+		if (!wp_next_scheduled('product_images_weekly_ping')) {
+			wp_schedule_event(time() + WEEK_IN_SECONDS, 'weekly', 'product_images_weekly_ping');
+		}
+		// One-time post-activation redirect to the dashboard (bulk-activate-safe).
+		set_transient('product_images_activation_redirect', 1, 60);
+		Product_Images_Install_Ping::ping('activate');
 		flush_rewrite_rules();
 	}
 
 	public static function deactivate() {
 		wp_clear_scheduled_hook('product_images_cron_jobs_tick');
+		wp_clear_scheduled_hook('product_images_weekly_ping');
+		Product_Images_Install_Ping::ping('deactivate');
 	}
 
 	// Returns the auth state: 'managed' (xpay token set), 'byo' (Replicate key set), or 'none'.

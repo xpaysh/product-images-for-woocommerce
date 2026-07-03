@@ -14,7 +14,7 @@ class Product_Images_Auto_Crop {
 	public static function ajax_run() {
 		check_ajax_referer('product_images_action', '_wpnonce');
 		if (!current_user_can('upload_files')) wp_send_json_error(['error' => 'forbidden'], 403);
-		$id = isset($_POST['attachment_id']) ? (int) $_POST['attachment_id'] : 0;
+		$id = isset($_POST['attachment_id']) ? (int) wp_unslash($_POST['attachment_id']) : 0;
 		$ratio = isset($_POST['ratio']) ? sanitize_text_field(wp_unslash($_POST['ratio'])) : '1:1';
 		$res = self::process($id, $ratio);
 		if (is_wp_error($res)) wp_send_json_error(['error' => $res->get_error_code(), 'message' => $res->get_error_message()]);
@@ -53,8 +53,9 @@ class Product_Images_Auto_Crop {
 	private static function bbox_from_cutout($remote_url) {
 		$tmp = Product_Images_Image_Tools::download($remote_url);
 		if (is_wp_error($tmp)) return null;
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		$img = @imagecreatefrompng($tmp);
-		if (!$img) { @unlink($tmp); return null; }
+		if (!$img) { wp_delete_file($tmp); return null; }
 		$w = imagesx($img); $h = imagesy($img);
 		$minx = $w; $miny = $h; $maxx = 0; $maxy = 0;
 		// Coarse scan — every 4th pixel keeps this fast.
@@ -70,7 +71,7 @@ class Product_Images_Auto_Crop {
 				}
 			}
 		}
-		imagedestroy($img); @unlink($tmp);
+		imagedestroy($img); wp_delete_file($tmp);
 		if ($maxx <= $minx || $maxy <= $miny) return null;
 		return [$minx, $miny, $maxx - $minx, $maxy - $miny];
 	}

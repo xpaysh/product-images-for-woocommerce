@@ -12,8 +12,8 @@ class Product_Images_Scene_Gen {
 		check_ajax_referer('product_images_action', '_wpnonce');
 		if (!current_user_can('upload_files')) wp_send_json_error(['error' => 'forbidden'], 403);
 		$prompt = isset($_POST['prompt']) ? sanitize_textarea_field(wp_unslash($_POST['prompt'])) : '';
-		$attachment_id = isset($_POST['attachment_id']) ? (int) $_POST['attachment_id'] : 0;
-		$tier = isset($_POST['tier']) && $_POST['tier'] === 'premium' ? 'premium' : 'default';
+		$attachment_id = isset($_POST['attachment_id']) ? (int) wp_unslash($_POST['attachment_id']) : 0;
+		$tier = (isset($_POST['tier']) && 'premium' === sanitize_key(wp_unslash($_POST['tier']))) ? 'premium' : 'default';
 		if (!$prompt) wp_send_json_error(['error' => 'missing_prompt']);
 		$res = self::process($prompt, $attachment_id, $tier);
 		if (is_wp_error($res)) wp_send_json_error(['error' => $res->get_error_code(), 'message' => $res->get_error_message()]);

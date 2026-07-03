@@ -56,6 +56,34 @@ class Product_Images_Provider_Xpay_Managed {
 		return null;
 	}
 
+	/**
+	 * Generic authed POST to the managed backend. Returns decoded array or WP_Error.
+	 *
+	 * @param string $path Path beginning with '/'.
+	 * @param array  $body Request body.
+	 * @return array|WP_Error
+	 */
+	public static function post($path, $body = []) {
+		$opts = get_option('product_images_settings', []);
+		$token = isset($opts['xpay_token']) ? $opts['xpay_token'] : '';
+		if (!$token) return new WP_Error('product_images_not_signed_in', 'Not signed in to xpay.');
+		$res = wp_remote_post(self::API . $path, [
+			'timeout' => 20,
+			'headers' => [
+				'Authorization' => 'Bearer ' . $token,
+				'Content-Type' => 'application/json',
+				'X-Product-Images-Version' => PRODUCT_IMAGES_VERSION,
+			],
+			'body' => wp_json_encode($body),
+		]);
+		if (is_wp_error($res)) return $res;
+		$json = json_decode(wp_remote_retrieve_body($res), true);
+		if (wp_remote_retrieve_response_code($res) >= 400) {
+			return new WP_Error('product_images_api_error', isset($json['error']) ? $json['error'] : 'api_error', $json);
+		}
+		return is_array($json) ? $json : [];
+	}
+
 	public static function create_checkout($sku = 'product_images_bundle_500') {
 		$opts = get_option('product_images_settings', []);
 		$token = isset($opts['xpay_token']) ? $opts['xpay_token'] : '';
@@ -68,7 +96,7 @@ class Product_Images_Provider_Xpay_Managed {
 			],
 			'body' => wp_json_encode([
 				'sku' => $sku,
-				'return_url' => admin_url('admin.php?page=product-images-billing'),
+				'return_url' => admin_url('admin.php?page=product-images-settings&tab=billing'),
 			]),
 		]);
 		if (is_wp_error($res)) return $res;

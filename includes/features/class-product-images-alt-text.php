@@ -13,7 +13,7 @@ class Product_Images_Alt_Text {
 	public static function ajax_run() {
 		check_ajax_referer('product_images_action', '_wpnonce');
 		if (!current_user_can('upload_files')) wp_send_json_error(['error' => 'forbidden'], 403);
-		$id = isset($_POST['attachment_id']) ? (int) $_POST['attachment_id'] : 0;
+		$id = isset($_POST['attachment_id']) ? (int) wp_unslash($_POST['attachment_id']) : 0;
 		$res = self::process($id);
 		if (is_wp_error($res)) wp_send_json_error(['error' => $res->get_error_code(), 'message' => $res->get_error_message()]);
 		wp_send_json_success($res);
@@ -31,12 +31,22 @@ class Product_Images_Alt_Text {
 
 	public static function find_missing_alt($limit = 200) {
 		global $wpdb;
-		$sql = "SELECT p.ID FROM {$wpdb->posts} p
-			LEFT JOIN {$wpdb->postmeta} pm ON pm.post_id=p.ID AND pm.meta_key='_wp_attachment_image_alt'
-			WHERE p.post_type='attachment' AND p.post_mime_type LIKE 'image/%'
-			AND (pm.meta_value IS NULL OR pm.meta_value='')
-			LIMIT %d";
-		return array_map('intval', $wpdb->get_col($wpdb->prepare($sql, $limit)));
+		// %i identifier placeholders for both table names; prepare() inlined into
+		// get_col() so PluginCheck's NotPrepared sniff can see it.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$ids = $wpdb->get_col($wpdb->prepare(
+			"SELECT p.ID FROM %i p
+			LEFT JOIN %i pm ON pm.post_id = p.ID AND pm.meta_key = %s
+			WHERE p.post_type = 'attachment' AND p.post_mime_type LIKE %s
+			AND (pm.meta_value IS NULL OR pm.meta_value = '')
+			LIMIT %d",
+			$wpdb->posts,
+			$wpdb->postmeta,
+			'_wp_attachment_image_alt',
+			'image/%',
+			(int) $limit
+		));
+		return array_map('intval', $ids);
 	}
 
 	public static function process($attachment_id, $tier = 'default') {

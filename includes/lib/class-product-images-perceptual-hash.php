@@ -40,14 +40,19 @@ class Product_Images_Perceptual_Hash {
 	}
 
 	private static function load($path) {
+		if (!function_exists('imagecreatetruecolor')) return null; // GD not available.
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		$info = @getimagesize($path);
 		if (!$info) return null;
+		// GD decoders emit warnings on malformed input; silencing is intentional.
+		// phpcs:disable WordPress.PHP.NoSilencedErrors.Discouraged
 		switch ($info[2]) {
 			case IMAGETYPE_JPEG: return @imagecreatefromjpeg($path);
 			case IMAGETYPE_PNG: return @imagecreatefrompng($path);
 			case IMAGETYPE_WEBP: return function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($path) : null;
 			case IMAGETYPE_GIF: return @imagecreatefromgif($path);
 		}
+		// phpcs:enable WordPress.PHP.NoSilencedErrors.Discouraged
 		return null;
 	}
 

@@ -28,7 +28,7 @@ class Product_Images_Format_Aware_Delivery {
 	}
 
 	public static function is_ai_shopper() {
-		$ua = isset($_SERVER['HTTP_USER_AGENT']) ? wp_unslash($_SERVER['HTTP_USER_AGENT']) : '';
+		$ua = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
 		if (!$ua) return false;
 		foreach (self::$ai_uas as $needle) {
 			if (stripos($ua, $needle) !== false) return true;

@@ -1,11 +1,70 @@
 <?php
-// SPDX-License-Identifier: GPL-2.0-or-later
+/**
+ * Clean uninstall. Best-effort DELETE ping to remove our install row from
+ * xpay.sh, then delete plugin options + attachment meta. The jobs table is
+ * intentionally NOT dropped — mature WP plugins preserve their custom tables
+ * so an uninstall + reinstall (debugging, accidental click) doesn't error on
+ * a SchemaChange, and the queue is transient anyway.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * @package ProductImagesForWooCommerce
+ */
+
 if (!defined('WP_UNINSTALL_PLUGIN')) { exit; }
 
-global $wpdb;
-$wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}product_images_jobs");
+// 1. Best-effort uninstall ping — only if the merchant had opted in. Read the
+//    api_key + toggle + slug BEFORE deleting the options below. Synchronous,
+//    5s timeout, errors ignored. The plugin code isn't loaded during uninstall,
+//    so this is a standalone call rather than the Install_Ping class.
+$pi_phone_home = (int) get_option('product_images_phone_home', 0);
+$pi_api_key    = (string) get_option('product_images_ping_api_key', '');
+$pi_base_url   = (string) get_option('product_images_ping_base_url', 'https://product-images.xpay.sh');
+/** Honour the filter so self-hosted backends are reached at uninstall too. */
+$pi_base_url = (string) apply_filters('product_images_backend_base_url', $pi_base_url);
+$pi_host     = wp_parse_url(home_url(), PHP_URL_HOST);
+$pi_slug     = is_string($pi_host) ? strtolower(str_replace('.', '-', $pi_host)) : '';
+
+if (1 === $pi_phone_home && '' !== $pi_api_key && '' !== $pi_slug) {
+	wp_remote_request(
+		untrailingslashit($pi_base_url) . '/product-images/installs',
+		array(
+			'method'  => 'POST',
+			'timeout' => 5,
+			'headers' => array(
+				'Content-Type'   => 'application/json',
+				'Accept'         => 'application/json',
+				'X-Xpay-Api-Key' => hash('sha256', $pi_api_key),
+			),
+			'body'    => wp_json_encode(array(
+				'slug'     => $pi_slug,
+				'home_url' => home_url('/'),
+				'context'  => 'uninstall',
+			)),
+		)
+	);
+}
+
+// 2. Delete plugin options.
 delete_option('product_images_settings');
 delete_option('product_images_last_usage');
 delete_option('product_images_compliance_count');
-$wpdb->query("DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE '_product_images_%'");
+delete_option('product_images_phone_home');
+delete_option('product_images_ping_api_key');
+delete_option('product_images_ping_base_url');
+delete_option('product_images_last_ping_ts');
+
+// 3. Delete attachment meta this plugin created.
+global $wpdb;
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+$wpdb->query(
+	$wpdb->prepare(
+		"DELETE FROM %i WHERE meta_key LIKE %s",
+		$wpdb->postmeta,
+		$wpdb->esc_like('_product_images_') . '%'
+	)
+);
+
+// 4. Clear scheduled cron hooks.
 wp_clear_scheduled_hook('product_images_cron_jobs_tick');
+wp_clear_scheduled_hook('product_images_weekly_ping');
