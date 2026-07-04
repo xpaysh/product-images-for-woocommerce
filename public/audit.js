@@ -101,7 +101,7 @@
 
 	function renderCard(row) {
 		var card = el('div', 'pia-card');
-		card.setAttribute('data-pass', row.score >= 80 ? '1' : '0');
+		card.setAttribute('data-pass', (row.issues && row.issues.length) ? '0' : '1');
 
 		var media = el('div', 'pia-card-media');
 		var img = document.createElement('img');
@@ -157,9 +157,14 @@
 	function finalizeHero() {
 		var avg = agg.products ? Math.round(agg.scoreSum / agg.products) : 0;
 		animateScore(avg);
-		verdictEl.textContent = agg.products
-			? gradeWord(avg) + ' — ' + failCount() + ' product' + (failCount() === 1 ? '' : 's') + ' need work'
-			: 'No products yet';
+		var fix = failCount();
+		if (!agg.products) {
+			verdictEl.textContent = 'No products yet';
+		} else if (fix > 0) {
+			verdictEl.textContent = fix + ' of ' + agg.products + ' product' + (agg.products === 1 ? '' : 's') + ' need a quick fix';
+		} else {
+			verdictEl.textContent = gradeWord(avg) + ' — all ' + agg.products + ' product' + (agg.products === 1 ? '' : 's') + ' pass';
+		}
 
 		statsEl.innerHTML = '';
 		[
@@ -182,7 +187,7 @@
 	}
 
 	function failCount() {
-		return rows.filter(function (r) { return r.score < 80; }).length;
+		return rows.filter(function (r) { return (r.issues || []).length > 0; }).length;
 	}
 
 	function animateScore(target) {
@@ -252,10 +257,12 @@
 		btn.disabled = true; btn.textContent = '…';
 		var issues = { chatgpt: 0, size: 0, alt: 0, pinterest: 0 };
 		(row.issues || []).forEach(function (k) { if (issues[k] != null) issues[k] = 1; });
-		ajax('product_images_audit_explain', { products: 1, score: row.score, issues: issues }).then(function (res) {
+		ajax('product_images_audit_explain', { scope: 'product', products: 1, score: row.score, issues: issues }).then(function (res) {
 			btn.disabled = false; btn.textContent = 'Why?';
+			var d = res && res.data;
 			var out = el('div', 'pia-why-out');
-			renderExplain(out, res && res.data, false);
+			out.appendChild(el('span', 'pia-why-label', 'Why this matters'));
+			out.appendChild(el('p', 'pia-why-body', d && d.body ? d.body : 'Could not load an explanation right now.'));
 			card.querySelector('.pia-card-body').appendChild(out);
 		}).catch(function () { btn.disabled = false; btn.textContent = 'Why?'; });
 	}

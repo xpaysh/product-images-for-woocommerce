@@ -110,6 +110,7 @@ class Product_Images_Audit {
 		check_ajax_referer('product_images_action', '_wpnonce');
 		if (!current_user_can('edit_products')) wp_send_json_error(['error' => 'forbidden'], 403);
 
+		$scope = (isset($_POST['scope']) && 'product' === sanitize_key(wp_unslash($_POST['scope']))) ? 'product' : 'store';
 		$score = isset($_POST['score']) ? absint(wp_unslash($_POST['score'])) : 0;
 		$products = isset($_POST['products']) ? absint(wp_unslash($_POST['products'])) : 0;
 		$raw = isset($_POST['issues']) ? array_map('absint', (array) wp_unslash($_POST['issues'])) : [];
@@ -121,6 +122,7 @@ class Product_Images_Audit {
 		];
 
 		$payload = [
+			'scope'          => $scope,
 			'home_url'       => home_url(),
 			'wp_version'     => get_bloginfo('version'),
 			'wc_version'     => defined('WC_VERSION') ? WC_VERSION : '',
@@ -174,16 +176,28 @@ class Product_Images_Audit {
 			/* translators: %d: number of images outside the preferred aspect ratio. */
 			$parts[] = sprintf(_n('%d image is outside Pinterest\'s preferred ratio.', '%d images are outside Pinterest\'s preferred ratio.', $i['pinterest'], 'product-images-for-woocommerce'), $i['pinterest']);
 		}
+		$is_product = isset($p['scope']) && 'product' === $p['scope'];
 		$grade = $score >= 90 ? __('excellent', 'product-images-for-woocommerce') : ($score >= 75 ? __('good', 'product-images-for-woocommerce') : ($score >= 55 ? __('shaky', 'product-images-for-woocommerce') : __('at risk', 'product-images-for-woocommerce')));
-		$headline = sprintf(
-			/* translators: 1: score, 2: grade word. */
-			__('Your catalog scores %1$d/100 for AI shoppers — %2$s.', 'product-images-for-woocommerce'),
-			$score,
-			$grade
-		);
-		$body = $parts
-			? __('AI assistants read your product images before a shopper ever does, and they are stricter than a browser. ', 'product-images-for-woocommerce') . implode(' ', $parts)
-			: __('Your images already meet the format, size and alt-text bars ChatGPT, Google AI Mode and Pinterest look for. Keep new uploads in JPEG/PNG at 500px or larger.', 'product-images-for-woocommerce');
+		if ($is_product) {
+			$headline = sprintf(
+				/* translators: 1: score, 2: grade word. */
+				__('This product scores %1$d/100 for AI shoppers — %2$s.', 'product-images-for-woocommerce'),
+				$score,
+				$grade
+			);
+			$intro = __('AI assistants read this product’s image before a shopper ever does, and they are stricter than a browser. ', 'product-images-for-woocommerce');
+			$clear = __('This product’s image already meets the format, size and alt-text bars ChatGPT, Google AI Mode and Pinterest look for.', 'product-images-for-woocommerce');
+		} else {
+			$headline = sprintf(
+				/* translators: 1: score, 2: grade word. */
+				__('Your catalog scores %1$d/100 for AI shoppers — %2$s.', 'product-images-for-woocommerce'),
+				$score,
+				$grade
+			);
+			$intro = __('AI assistants read your product images before a shopper ever does, and they are stricter than a browser. ', 'product-images-for-woocommerce');
+			$clear = __('Your images already meet the format, size and alt-text bars ChatGPT, Google AI Mode and Pinterest look for. Keep new uploads in JPEG/PNG at 500px or larger.', 'product-images-for-woocommerce');
+		}
+		$body = $parts ? $intro . implode(' ', $parts) : $clear;
 		return [
 			'headline' => $headline,
 			'body'     => $body,
