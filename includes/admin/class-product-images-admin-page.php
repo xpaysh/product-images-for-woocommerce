@@ -22,6 +22,7 @@ class Product_Images_Admin_Page {
 
 	public static function boot() {
 		add_action('admin_menu', [__CLASS__, 'menu']);
+		add_filter('plugin_action_links_' . plugin_basename(PRODUCT_IMAGES_FILE), [__CLASS__, 'action_links']);
 		add_action('admin_init', [__CLASS__, 'settings']);
 		add_action('admin_init', [__CLASS__, 'maybe_activation_redirect']);
 		add_action('admin_init', [__CLASS__, 'handle_privacy']);
@@ -32,7 +33,7 @@ class Product_Images_Admin_Page {
 
 	/**
 	 * One-time redirect to the dashboard right after activation. Never on bulk
-	 * activation — hijacking a bulk activate is the pattern reviewers object to.
+	 * activation, hijacking a bulk activate is the pattern reviewers object to.
 	 *
 	 * @return void
 	 */
@@ -59,6 +60,34 @@ class Product_Images_Admin_Page {
 		$res = Product_Images_Provider_Xpay_Managed::create_checkout($sku);
 		if (is_wp_error($res)) wp_send_json_error(['error' => $res->get_error_code(), 'message' => $res->get_error_message()]);
 		wp_send_json_success($res);
+	}
+
+	/**
+	 * Add Dashboard + Settings links to the plugin's row on the Plugins screen,
+	 * so it's reachable without hunting the sidebar (helpful on busy sites).
+	 *
+	 * @param array $links Existing action links.
+	 * @return array
+	 */
+	public static function action_links($links) {
+		$mine = [
+			'<a href="' . esc_url(admin_url('admin.php?page=' . self::SLUG)) . '">' . esc_html__('Dashboard', 'product-images-for-woocommerce') . '</a>',
+			'<a href="' . esc_url(self::settings_url('ai-features')) . '">' . esc_html__('Settings', 'product-images-for-woocommerce') . '</a>',
+		];
+		return array_merge($mine, $links);
+	}
+
+	/**
+	 * Shared footer byline (matches the sibling plugins).
+	 *
+	 * @return void
+	 */
+	public static function footer() {
+		echo '<p class="pi-footer">'
+			. esc_html__('by', 'product-images-for-woocommerce')
+			. ' <strong>xpay&#10022; Commerce</strong> &middot; '
+			. esc_html__('Product Images for WooCommerce', 'product-images-for-woocommerce')
+			. '</p>';
 	}
 
 	public static function menu() {
@@ -155,7 +184,7 @@ class Product_Images_Admin_Page {
 				<div class="pi-hero-copy">
 					<p class="pi-eyebrow"><?php esc_html_e('AI SHOPPER IMAGE STACK', 'product-images-for-woocommerce'); ?></p>
 					<h2><?php esc_html_e('Make every product photo render in ChatGPT, Perplexity &amp; Google AI', 'product-images-for-woocommerce'); ?></h2>
-					<p class="pi-hero-sub"><?php esc_html_e('One-click background removal, AI lifestyle scenes, 4× upscaling and AI-shopper-aware delivery — right inside WooCommerce.', 'product-images-for-woocommerce'); ?></p>
+					<p class="pi-hero-sub"><?php esc_html_e('One-click background removal, AI lifestyle scenes, 4× upscaling and AI-shopper-aware delivery, right inside WooCommerce.', 'product-images-for-woocommerce'); ?></p>
 					<p class="pi-hero-cta">
 						<a class="button button-primary button-hero" href="<?php echo esc_url(admin_url('admin.php?page=product-images-audit')); ?>"><?php esc_html_e('Run the AI Shopper Audit →', 'product-images-for-woocommerce'); ?></a>
 						<?php if ($mode !== 'managed'): ?>
@@ -163,7 +192,7 @@ class Product_Images_Admin_Page {
 						<?php endif; ?>
 					</p>
 				</div>
-				<?php // Bundled local product photo (PluginCheck-safe — no remote asset). ?>
+				<?php // Bundled local product photo (PluginCheck-safe, no remote asset). ?>
 				<div class="pi-hero-visual" aria-hidden="true">
 					<div class="pi-shot pi-shot-hero">
 						<img class="pi-shot-img" src="<?php echo esc_url($img . 'scene-bottle.webp'); ?>" alt="" loading="lazy" decoding="async" />
@@ -176,7 +205,7 @@ class Product_Images_Admin_Page {
 			<div class="pi-section-head">
 				<div class="pi-section-title">
 					<h2><?php esc_html_e('AI Image Studio', 'product-images-for-woocommerce'); ?></h2>
-					<p class="pi-section-sub"><?php esc_html_e('Cutouts, lifestyle scenes, 4× upscaling and alt text — powered by xpay’s managed AI. No API key on your site, and 100 free images every month.', 'product-images-for-woocommerce'); ?></p>
+					<p class="pi-section-sub"><?php esc_html_e('Cutouts, lifestyle scenes, 4× upscaling and alt text, powered by xpay✦ Commerce managed AI. No API key on your site, and 100 free AI edits every month.', 'product-images-for-woocommerce'); ?></p>
 				</div>
 				<div class="pi-section-aside">
 					<?php if ($mode === 'managed'): ?>
@@ -199,7 +228,7 @@ class Product_Images_Admin_Page {
 					<?php else: ?>
 						<a class="pi-toggle pi-toggle-off" href="<?php echo esc_url(self::settings_url('ai-features')); ?>">
 							<span class="pi-toggle-track"><span class="pi-toggle-knob"></span></span>
-							<span class="pi-toggle-label"><?php esc_html_e('AI features off — turn on for 100 free/mo', 'product-images-for-woocommerce'); ?></span>
+							<span class="pi-toggle-label"><?php esc_html_e('AI features off. Turn on for 100 free AI edits a month', 'product-images-for-woocommerce'); ?></span>
 						</a>
 					<?php endif; ?>
 				</div>
@@ -223,7 +252,7 @@ class Product_Images_Admin_Page {
 					<div class="pi-cc-foot">
 						<div>
 							<h3><?php esc_html_e('Background Remover', 'product-images-for-woocommerce'); ?></h3>
-							<p><?php esc_html_e('The fast, precise cutout AI shoppers and marketplaces expect — one photo or a bulk catalog pass.', 'product-images-for-woocommerce'); ?></p>
+							<p><?php esc_html_e('The fast, precise cutout AI shoppers and marketplaces expect, one photo or a bulk catalog pass.', 'product-images-for-woocommerce'); ?></p>
 						</div>
 						<a class="pi-learn" href="<?php echo $learn; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"><?php esc_html_e('Learn more', 'product-images-for-woocommerce'); ?></a>
 					</div>
@@ -272,7 +301,7 @@ class Product_Images_Admin_Page {
 					<div class="pi-cc-foot">
 						<div>
 							<h3><?php esc_html_e('AI Alt Text', 'product-images-for-woocommerce'); ?></h3>
-							<p><?php esc_html_e('Descriptive alt text for SEO and AI shoppers — bulk-fix a whole catalog in one pass.', 'product-images-for-woocommerce'); ?></p>
+							<p><?php esc_html_e('Descriptive alt text for SEO and AI shoppers, bulk-fix a whole catalog in one pass.', 'product-images-for-woocommerce'); ?></p>
 						</div>
 						<a class="pi-learn" href="<?php echo $learn; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"><?php esc_html_e('Learn more', 'product-images-for-woocommerce'); ?></a>
 					</div>
@@ -288,7 +317,7 @@ class Product_Images_Admin_Page {
 					<div class="pi-cc-foot">
 						<div>
 							<h3><?php esc_html_e('Aspect-ratio Auto-crop', 'product-images-for-woocommerce'); ?></h3>
-							<p><?php esc_html_e('Subject-aware crop to every feed’s shape — 1:1, 4:5, 16:9 — without lopping off the product.', 'product-images-for-woocommerce'); ?></p>
+							<p><?php esc_html_e('Subject-aware crop to every feed’s shape, 1:1, 4:5, 16:9, without lopping off the product.', 'product-images-for-woocommerce'); ?></p>
 						</div>
 						<a class="pi-learn" href="<?php echo $learn; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"><?php esc_html_e('Learn more', 'product-images-for-woocommerce'); ?></a>
 					</div>
@@ -311,6 +340,7 @@ class Product_Images_Admin_Page {
 				self::local_tile('dedupe', esc_html__('Image dedupe', 'product-images-for-woocommerce'), esc_html__('Perceptual-hash detection of duplicate product images.', 'product-images-for-woocommerce'));
 				?>
 			</div>
+			<?php self::footer(); ?>
 		</div>
 		<?php
 	}
@@ -384,6 +414,7 @@ class Product_Images_Admin_Page {
 				<div class="pia-grid" id="pia-grid" aria-live="polite"></div>
 				<p class="pia-empty" id="pia-empty" hidden><?php esc_html_e('No published products to audit yet.', 'product-images-for-woocommerce'); ?></p>
 			</div>
+			<?php self::footer(); ?>
 		</div>
 		<?php
 	}
@@ -402,7 +433,7 @@ class Product_Images_Admin_Page {
 		self::settings_notice();
 		?>
 		<div class="wrap product-images-wrap">
-			<h1><?php esc_html_e('Product Images — Settings', 'product-images-for-woocommerce'); ?></h1>
+			<h1><?php esc_html_e('Product Images, Settings', 'product-images-for-woocommerce'); ?></h1>
 			<h2 class="nav-tab-wrapper">
 				<a href="<?php echo esc_url(admin_url('admin.php?page=' . self::SLUG)); ?>" class="nav-tab">
 					<span class="dashicons dashicons-arrow-left-alt2" style="font-size:15px;line-height:1.6;height:15px;width:15px;"></span><?php esc_html_e('Dashboard', 'product-images-for-woocommerce'); ?>
@@ -423,6 +454,7 @@ class Product_Images_Admin_Page {
 				}
 				?>
 			</div>
+				<?php self::footer(); ?>
 		</div>
 		<?php
 	}
@@ -435,15 +467,15 @@ class Product_Images_Admin_Page {
 			<?php settings_fields('product_images_settings_group'); ?>
 			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row"><?php esc_html_e('Connect xpay', 'product-images-for-woocommerce'); ?></th>
+					<th scope="row"><?php esc_html_e('Connect xpay✦ Commerce', 'product-images-for-woocommerce'); ?></th>
 					<td>
 						<?php if (!empty($opts['xpay_token'])): ?>
 							<code><?php echo esc_html(substr($opts['xpay_token'], 0, 12)); ?>&hellip;</code>
 							<a class="button" href="<?php echo esc_url(self::onboard_url()); ?>"><?php esc_html_e('Re-bind', 'product-images-for-woocommerce'); ?></a>
 						<?php else: ?>
-							<a class="button button-primary" href="<?php echo esc_url(self::onboard_url()); ?>"><?php esc_html_e('Sign in (100 free images / month)', 'product-images-for-woocommerce'); ?></a>
+							<a class="button button-primary" href="<?php echo esc_url(self::onboard_url()); ?>"><?php esc_html_e('Sign in for 100 free AI edits a month', 'product-images-for-woocommerce'); ?></a>
 						<?php endif; ?>
-						<p class="description"><?php esc_html_e('Opens a plugin-named sign-in page on app.xpay.sh; returns here with a signed token. We handle the AI infrastructure — no API key is stored on your site.', 'product-images-for-woocommerce'); ?></p>
+						<p class="description"><?php esc_html_e('Opens a xpay✦ Commerce sign-in page on app.xpay.sh and returns here with a signed token. We run the AI infrastructure, so no API key is stored on your site.', 'product-images-for-woocommerce'); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -491,11 +523,11 @@ class Product_Images_Admin_Page {
 				<tr><th><?php esc_html_e('Total remaining', 'product-images-for-woocommerce'); ?></th><td><?php echo (int) $usage['total_remaining']; ?></td></tr>
 			</table>
 		<?php else: ?>
-			<p><?php esc_html_e('Connect xpay on the AI Features tab to see your quota. The 100 free images per month reset monthly.', 'product-images-for-woocommerce'); ?></p>
+			<p><?php esc_html_e('Connect xpay✦ Commerce on the AI Features tab to see your quota. Your 100 free AI edits reset each month.', 'product-images-for-woocommerce'); ?></p>
 		<?php endif; ?>
 		<p>
 			<button class="button button-primary" id="product-images-buy-pack">
-				<?php esc_html_e('Buy 500-image pack — $5', 'product-images-for-woocommerce'); ?>
+				<?php esc_html_e('Buy 500-image pack, $5', 'product-images-for-woocommerce'); ?>
 			</button>
 			<span class="description"><?php esc_html_e('One-time payment via Stripe Checkout. Credits never expire.', 'product-images-for-woocommerce'); ?></span>
 		</p>
@@ -535,7 +567,7 @@ class Product_Images_Admin_Page {
 		</form>
 		<hr />
 		<h3><?php esc_html_e('What AI features send', 'product-images-for-woocommerce'); ?></h3>
-		<p class="description"><?php esc_html_e('When you use an AI feature, the image URL you choose is sent to xpay’s API, which runs the model on Replicate and meters your quota — no AI provider key is stored on your site. Bundle-pack purchases go through Stripe Checkout. The always-on features on the Dashboard make no network calls.', 'product-images-for-woocommerce'); ?></p>
+		<p class="description"><?php esc_html_e('When you use an AI feature, the image URL you choose is sent to the xpay✦ Commerce API, which runs the model on Replicate and meters your quota. No AI provider key is stored on your site. Bundle-pack purchases go through Stripe Checkout. The always-on features on the Dashboard make no network calls.', 'product-images-for-woocommerce'); ?></p>
 		<hr />
 		<h3><?php esc_html_e('Site identity', 'product-images-for-woocommerce'); ?></h3>
 		<table class="form-table" role="presentation">
@@ -611,8 +643,8 @@ class Product_Images_Admin_Page {
 			'priv_enabled'    => array('success', __('Install ping is on.', 'product-images-for-woocommerce')),
 			'priv_disabled'   => array('success', __('Install ping is off.', 'product-images-for-woocommerce')),
 			'priv_deleted'    => array('success', __('Your install info was deleted and the ping is now off.', 'product-images-for-woocommerce')),
-			'priv_delete_err' => array('error',   __('Could not delete your install info — try again, or contact support.', 'product-images-for-woocommerce')),
-			'connected'       => array('success', __('Connected to xpay. AI features are ready.', 'product-images-for-woocommerce')),
+			'priv_delete_err' => array('error',   __('Could not delete your install info, try again, or contact support.', 'product-images-for-woocommerce')),
+			'connected'       => array('success', __('Connected to xpay✦ Commerce. AI features are ready.', 'product-images-for-woocommerce')),
 		);
 		if (!isset($map[$code])) {
 			return;
@@ -636,8 +668,14 @@ class Product_Images_Admin_Page {
 	}
 
 	public static function onboard_url() {
-		$return = admin_url('admin-post.php?action=product_images_token_callback');
-		$return = wp_nonce_url($return, 'product_images_token_callback');
+		// Build the return URL with RAW ampersands. wp_nonce_url() HTML-encodes
+		// & to &amp; (it's meant for HTML attributes); if that entity reaches the
+		// browser redirect, _wpnonce arrives as "amp;_wpnonce" and the callback
+		// nonce check fails with "The link you followed has expired."
+		$return = add_query_arg([
+			'action'   => 'product_images_token_callback',
+			'_wpnonce' => wp_create_nonce('product_images_token_callback'),
+		], admin_url('admin-post.php'));
 		return add_query_arg([
 			'plugin' => 'product-images',
 			'site' => rawurlencode(home_url()),

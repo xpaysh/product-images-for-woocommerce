@@ -33,7 +33,7 @@ class Product_Images_Audit {
 	/**
 	 * Progressive store scan: audits one page of published products and returns
 	 * card-ready rows. The JS pages through until done, updating the hero score
-	 * and the "Auditing X/Y" counter. All local — no network, no account.
+	 * and the "Auditing X/Y" counter. All local, no network, no account.
 	 *
 	 * @return void
 	 */
@@ -101,7 +101,7 @@ class Product_Images_Audit {
 	 * aggregate; we add verified store context server-side and forward to the
 	 * managed endpoint, which returns a warm, revenue-framed explanation. A
 	 * store lead is captured backend-side. If the request fails for any reason,
-	 * we still answer with a local deterministic explanation — this CTA can
+	 * we still answer with a local deterministic explanation, this CTA can
 	 * never dead-end.
 	 *
 	 * @return void
@@ -149,7 +149,7 @@ class Product_Images_Audit {
 	}
 
 	/**
-	 * Local deterministic explanation — the belt-and-suspenders fallback if the
+	 * Local deterministic explanation, the belt-and-suspenders fallback if the
 	 * managed endpoint is unreachable. Mirrors the backend's deterministic build.
 	 *
 	 * @param array $p Payload with products/score/issues.
@@ -181,7 +181,7 @@ class Product_Images_Audit {
 		if ($is_product) {
 			$headline = sprintf(
 				/* translators: 1: score, 2: grade word. */
-				__('This product scores %1$d/100 for AI shoppers — %2$s.', 'product-images-for-woocommerce'),
+				__('This product scores %1$d/100 for AI shoppers, %2$s.', 'product-images-for-woocommerce'),
 				$score,
 				$grade
 			);
@@ -190,7 +190,7 @@ class Product_Images_Audit {
 		} else {
 			$headline = sprintf(
 				/* translators: 1: score, 2: grade word. */
-				__('Your catalog scores %1$d/100 for AI shoppers — %2$s.', 'product-images-for-woocommerce'),
+				__('Your catalog scores %1$d/100 for AI shoppers, %2$s.', 'product-images-for-woocommerce'),
 				$score,
 				$grade
 			);
@@ -201,7 +201,7 @@ class Product_Images_Audit {
 		return [
 			'headline' => $headline,
 			'body'     => $body,
-			'action'   => $parts ? __('Connect to fix these in one pass.', 'product-images-for-woocommerce') : __('You are in good shape — keep it up.', 'product-images-for-woocommerce'),
+			'action'   => $parts ? __('Connect to fix these in one pass.', 'product-images-for-woocommerce') : __('You are in good shape, keep it up.', 'product-images-for-woocommerce'),
 			'source'   => 'deterministic-local',
 		];
 	}
@@ -231,7 +231,7 @@ class Product_Images_Audit {
 					'severity' => 'high',
 					'channel' => 'ChatGPT',
 					'attachment_id' => $id,
-					'msg' => sprintf('Image %d is %s — ChatGPT carousel cannot render. Re-save as JPEG.', $id, strtoupper($ext)),
+					'msg' => sprintf('Image %d is %s, ChatGPT carousel cannot render. Re-save as JPEG.', $id, strtoupper($ext)),
 				];
 				$score -= 15;
 			}
@@ -241,7 +241,7 @@ class Product_Images_Audit {
 					'severity' => 'high',
 					'channel' => 'Google AI Mode',
 					'attachment_id' => $id,
-					'msg' => sprintf('Image %d is %d×%d — below Google\'s 500×500 minimum. Enhance to 2x.', $id, $w, $h),
+					'msg' => sprintf('Image %d is %d×%d, below Google\'s 500×500 minimum. Enhance to 2x.', $id, $w, $h),
 				];
 				$score -= 10;
 			}

@@ -303,3 +303,7 @@
 @media (max-width: 782px) {
 	.pia-hero-main { flex-direction: column; align-items: flex-start; }
 }
+
+/* Footer byline (matches sibling plugins) */
+.pi-footer { margin-top: 34px; padding-top: 16px; border-top: 1px solid #ececec; color: #8a8f98; font-size: 12px; }
+.pi-footer strong { color: #00b585; font-weight: 700; }

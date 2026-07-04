@@ -1,7 +1,7 @@
 <?php
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Simple WP-Cron-driven job queue. Bulk operations enqueue jobs; the cron
-// tick drains up to N per minute. Survives across pageviews — does not run
+// tick drains up to N per minute. Survives across pageviews, does not run
 // on the user's request thread.
 
 if (!defined('ABSPATH')) { exit; }
@@ -136,7 +136,7 @@ class Product_Images_Job_Queue {
 		if (!$rows) return;
 		foreach ($rows as $row) {
 			$st = Product_Images_Managed::poll($row->prediction_id);
-			if (is_wp_error($st)) continue; // transient — retry next tick.
+			if (is_wp_error($st)) continue; // transient, retry next tick.
 			$status = isset($st['status']) ? $st['status'] : '';
 			if ($status === 'succeeded') {
 				$payload = $row->payload ? json_decode($row->payload, true) : [];
@@ -154,7 +154,7 @@ class Product_Images_Job_Queue {
 			} elseif ($status === 'failed') {
 				self::mark($row->id, 'failed', ['error' => isset($st['error']) ? $st['error'] : 'prediction failed']);
 			}
-			// else still processing — leave for the next tick.
+			// else still processing, leave for the next tick.
 		}
 	}
 

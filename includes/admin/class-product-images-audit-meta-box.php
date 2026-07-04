@@ -29,11 +29,11 @@ class Product_Images_Audit_Meta_Box {
 		$class = $score >= 80 ? 'product-images-score-ok' : ($score >= 60 ? 'product-images-score-warn' : 'product-images-score-bad');
 		echo '<div class="product-images-score ' . esc_attr($class) . '">' . esc_html($score) . ' / 100</div>';
 		if (empty($audit['findings'])) {
-			echo '<p>' . esc_html__('No issues — your images are AI-shopper ready.', 'product-images-for-woocommerce') . '</p>';
+			echo '<p>' . esc_html__('No issues, your images are AI-shopper ready.', 'product-images-for-woocommerce') . '</p>';
 		} else {
 			echo '<ul class="product-images-findings">';
 			foreach ($audit['findings'] as $f) {
-				echo '<li><strong>' . esc_html($f['channel']) . '</strong> — ' . esc_html($f['msg']) . '</li>';
+				echo '<li><strong>' . esc_html($f['channel']) . '</strong>, ' . esc_html($f['msg']) . '</li>';
 			}
 			echo '</ul>';
 		}

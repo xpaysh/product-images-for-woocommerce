@@ -53,7 +53,7 @@ class Product_Images_Auto_Crop {
 		if (!$img) { wp_delete_file($tmp); return null; }
 		$w = imagesx($img); $h = imagesy($img);
 		$minx = $w; $miny = $h; $maxx = 0; $maxy = 0;
-		// Coarse scan — every 4th pixel keeps this fast.
+		// Coarse scan, every 4th pixel keeps this fast.
 		for ($y = 0; $y < $h; $y += 4) {
 			for ($x = 0; $x < $w; $x += 4) {
 				$rgba = imagecolorat($img, $x, $y);

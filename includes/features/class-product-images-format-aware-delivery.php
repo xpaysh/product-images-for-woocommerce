@@ -3,7 +3,7 @@
 //
 // THE MOAT FEATURE per PRD §3 #6.
 // Serves WebP/AVIF to browsers; serves JPEG/PNG to AI shopper UAs (ChatGPT,
-// Claude, Perplexity, GPTBot, etc.) — required by OpenAI's Agentic Commerce
+// Claude, Perplexity, GPTBot, etc.), required by OpenAI's Agentic Commerce
 // Protocol spec (2026-01-30) which forbids WebP/AVIF in image_url.
 //
 // Implementation: rewrite the WP image URLs in product context when an AI UA

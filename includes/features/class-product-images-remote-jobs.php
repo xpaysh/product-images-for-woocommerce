@@ -5,7 +5,7 @@
 // app.xpay.sh enqueues a work-list on the backend; this poller pulls a slice
 // on the existing minute cron, runs each job LOCALLY through the same feature
 // classes a manual click would use (so quota is metered the same way), then
-// reports the outcome back. Runs only in managed mode — the /jobs endpoints
+// reports the outcome back. Runs only in managed mode, the /jobs endpoints
 // are Privy-authed by the merchant's xpay token.
 //
 // See docs/todos/product-images-architecture-pivot-from-llms-txt-learnings.md §2(ii).

@@ -1,6 +1,6 @@
 <?php
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Local image manipulation — uses WP_Image_Editor (Imagick or GD fallback).
+// Local image manipulation, uses WP_Image_Editor (Imagick or GD fallback).
 // Also: download-to-temp helper for Replicate output URLs.
 
 if (!defined('ABSPATH')) { exit; }

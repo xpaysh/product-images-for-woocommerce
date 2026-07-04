@@ -1,6 +1,6 @@
 <?php
 /**
- * Install ping — the ONLY place the plugin contacts xpay.sh for lifecycle
+ * Install ping, the ONLY place the plugin contacts xpay.sh for lifecycle
  * telemetry (distinct from the AI providers, which are called only when a
  * merchant opts into AI features). Fires on activate, weekly via WP-Cron, on
  * deactivate, and on uninstall. Strictly opt-in: short-circuits when the
@@ -24,7 +24,7 @@ class Product_Images_Install_Ping {
 	const DEFAULT_BASE_URL = 'https://product-images.xpay.sh';
 
 	/**
-	 * Master toggle. OFF by default — lifecycle ping is strictly opt-in.
+	 * Master toggle. OFF by default, lifecycle ping is strictly opt-in.
 	 *
 	 * @return bool
 	 */
@@ -76,7 +76,7 @@ class Product_Images_Install_Ping {
 	}
 
 	/**
-	 * Count of published WooCommerce products — size-segments installs.
+	 * Count of published WooCommerce products, size-segments installs.
 	 *
 	 * @return int
 	 */
@@ -171,7 +171,7 @@ class Product_Images_Install_Ping {
 			return null;
 		}
 		// If no api_key has ever been generated, this install has never sent
-		// anything — nothing to delete, and we won't mint an identifier now.
+		// anything, nothing to delete, and we won't mint an identifier now.
 		if ('' === (string) get_option(self::OPT_API_KEY, '')) {
 			return null;
 		}

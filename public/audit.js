@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* AI Shopper Image Audit — progressive local scan + soft "explain" CTA. */
+/* AI Shopper Image Audit, progressive local scan + soft "explain" CTA. */
 (function () {
 	'use strict';
 
@@ -167,7 +167,7 @@
 		} else if (fix > 0) {
 			verdictEl.textContent = fix + ' of ' + agg.products + ' product' + (agg.products === 1 ? '' : 's') + ' need a quick fix';
 		} else {
-			verdictEl.textContent = gradeWord(avg) + ' — all ' + agg.products + ' product' + (agg.products === 1 ? '' : 's') + ' pass';
+			verdictEl.textContent = gradeWord(avg) + ', all ' + agg.products + ' product' + (agg.products === 1 ? '' : 's') + ' pass';
 		}
 
 		statsEl.innerHTML = '';
@@ -196,7 +196,7 @@
 			if (fix > 0 && ratio >= 0.5) {
 				var p = Math.round(ratio * 100);
 				alertEl.textContent = p + '% of your products (' + fix + ' of ' + agg.products +
-					') have a fixable gap. The score stays high because each gap is minor on its own — ' +
+					') have a fixable gap. The score stays high because each gap is minor on its own, ' +
 					'but at this scale, clearing them is where the AI-visibility gains add up.';
 				alertEl.hidden = false;
 			} else {
@@ -247,7 +247,7 @@
 		}).catch(function () { progressEl.textContent = ''; });
 	}
 
-	// Store-level soft CTA — sends the aggregate, renders the explanation.
+	// Store-level soft CTA, sends the aggregate, renders the explanation.
 	var explainBtn = document.getElementById('pia-explain');
 	var explainOut = document.getElementById('pia-explain-out');
 	if (explainBtn) {
@@ -269,7 +269,7 @@
 		});
 	}
 
-	// Per-card "Why?" — explains just that product.
+	// Per-card "Why?", explains just that product.
 	function explainOne(row, btn, card) {
 		if (card.querySelector('.pia-why-out')) {
 			card.querySelector('.pia-why-out').remove();
@@ -299,7 +299,7 @@
 			var act = el('div', 'pia-explain-action');
 			act.appendChild(el('span', null, data.action));
 			if (withFix) {
-				var fix = el('a', 'pia-fix-brand', 'Fix it — 100 free/mo');
+				var fix = el('a', 'pia-fix-brand', 'Fix it (100 free AI edits/mo)');
 				fix.href = connectUrl;
 				act.appendChild(fix);
 			}

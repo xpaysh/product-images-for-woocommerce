@@ -1,6 +1,6 @@
 <?php
 // SPDX-License-Identifier: GPL-2.0-or-later
-// 8x8 dHash perceptual hash — fast, dependency-free, good enough to detect
+// 8x8 dHash perceptual hash, fast, dependency-free, good enough to detect
 // duplicate product images merchants re-upload.
 
 if (!defined('ABSPATH')) { exit; }

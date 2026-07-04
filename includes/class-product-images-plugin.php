@@ -44,7 +44,7 @@ class Product_Images_Plugin {
 		Product_Images_Video_Block::boot();
 		Product_Images_Job_Queue::boot();
 
-		// AI features — only register hooks if the merchant has wired auth.
+		// AI features, only register hooks if the merchant has wired auth.
 		Product_Images_BG_Remover::boot();
 		Product_Images_Scene_Gen::boot();
 		Product_Images_Enhancer::boot();
@@ -84,7 +84,7 @@ class Product_Images_Plugin {
 	}
 
 	// Returns the auth state: 'managed' (xpay token set) or 'none'. AI features
-	// run only through the managed backend — no key ever lives in wp_options.
+	// run only through the managed backend, no key ever lives in wp_options.
 	public static function auth_mode() {
 		$opts = get_option('product_images_settings', []);
 		return !empty($opts['xpay_token']) ? 'managed' : 'none';

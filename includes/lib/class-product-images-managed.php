@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Managed async runner (poll-through). AI features run ONLY through the xpay
-// backend — the merchant's session token authenticates; the Replicate token
+// backend, the merchant's session token authenticates; the Replicate token
 // lives server-side in SSM and never touches wp_options. POST /process starts a
 // prediction and returns immediately; we poll /process/status until it settles.
 //
 // - Manual single actions call run(): start + a short bounded poll; if it lands
 //   in time we finish inline, otherwise we hand it to the local cron queue.
 // - Bulk (local queue + dashboard-initiated) starts on one cron tick and polls
-//   on later ticks — see class-product-images-job-queue.php.
+//   on later ticks, see class-product-images-job-queue.php.
 if (!defined('ABSPATH')) { exit; }
 
 class Product_Images_Managed {
@@ -18,7 +18,7 @@ class Product_Images_Managed {
 	// asks the backend for a background cutout (mask), then crops locally.
 	const BACKEND_FEATURE = ['auto_crop' => 'bg_remove'];
 
-	// Manual-run bounded poll — admin-ajax runs on the WP server (not behind the
+	// Manual-run bounded poll, admin-ajax runs on the WP server (not behind the
 	// API's 30s ceiling), but we still cap it so a click never hangs a worker.
 	const POLL_CAP_SECONDS = 18;
 	const POLL_INTERVAL = 2;
@@ -95,7 +95,7 @@ class Product_Images_Managed {
 				return new WP_Error('product_images_failed', isset($st['error']) ? $st['error'] : 'prediction failed');
 			}
 		}
-		// Still running — hand to the local queue so it completes on a later tick.
+		// Still running, hand to the local queue so it completes on a later tick.
 		Product_Images_Job_Queue::enqueue_awaiting($attachment_id, $feature, $pid, array_merge(['tier' => $tier], $extra));
 		return ['status' => 'processing', 'prediction_id' => $pid];
 	}
