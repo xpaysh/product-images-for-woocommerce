@@ -350,6 +350,7 @@ class Product_Images_Admin_Page {
 							<h2 id="pia-verdict"><?php esc_html_e('Scoring your catalog…', 'product-images-for-woocommerce'); ?></h2>
 							<p class="pia-hero-sub"><?php esc_html_e('How well ChatGPT, Google AI Mode, Perplexity, Pinterest and Amazon Rufus can read and recommend your product images.', 'product-images-for-woocommerce'); ?></p>
 							<div class="pia-stats" id="pia-stats"></div>
+							<div class="pia-alert" id="pia-alert" hidden></div>
 							<p class="pia-cta-row">
 								<button type="button" class="button button-primary button-hero" id="pia-explain">
 									<?php esc_html_e('See how AI shoppers read your store →', 'product-images-for-woocommerce'); ?>

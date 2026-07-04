@@ -187,6 +187,23 @@
 		if (!statsEl.children.length && agg.products) {
 			statsEl.appendChild(el('span', 'pia-stat is-clear', '✓ All clear across every channel'));
 		}
+
+		// High score can mask a broad problem: warn when a large SHARE of the
+		// catalog has a fixable gap, even if each gap is small.
+		var alertEl = document.getElementById('pia-alert');
+		if (alertEl) {
+			var ratio = agg.products ? fix / agg.products : 0;
+			if (fix > 0 && ratio >= 0.5) {
+				var p = Math.round(ratio * 100);
+				alertEl.textContent = p + '% of your products (' + fix + ' of ' + agg.products +
+					') have a fixable gap. The score stays high because each gap is minor on its own — ' +
+					'but at this scale, clearing them is where the AI-visibility gains add up.';
+				alertEl.hidden = false;
+			} else {
+				alertEl.hidden = true;
+			}
+		}
+
 		if (agg.products > 0 && filtersEl) filtersEl.hidden = false;
 	}
 
