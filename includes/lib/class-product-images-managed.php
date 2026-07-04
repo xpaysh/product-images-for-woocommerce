@@ -30,7 +30,16 @@ class Product_Images_Managed {
 	// Build the POST /process body for a feature + attachment.
 	public static function build_payload($feature, $attachment_id, $extra, $tier) {
 		$bf = self::backend_feature($feature);
-		$payload = ['feature' => $bf, 'tier' => $tier === 'premium' ? 'premium' : 'default'];
+		$opts = get_option('product_images_settings', []);
+		// site + image_id + email travel with every request so the backend can
+		// key quota by site and record the per-site fixes log.
+		$payload = [
+			'feature'  => $bf,
+			'tier'     => $tier === 'premium' ? 'premium' : 'default',
+			'site'     => home_url(),
+			'image_id' => (int) $attachment_id,
+			'email'    => isset($opts['xpay_email']) ? (string) $opts['xpay_email'] : '',
+		];
 		if ($bf === 'scene_gen') {
 			$payload['prompt'] = isset($extra['prompt']) ? (string) $extra['prompt'] : '';
 		} else {

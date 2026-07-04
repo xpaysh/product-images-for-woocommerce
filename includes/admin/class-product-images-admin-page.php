@@ -691,9 +691,15 @@ class Product_Images_Admin_Page {
 			wp_safe_redirect(self::settings_url('ai-features'));
 			exit;
 		}
+		$email = isset($_GET['email']) ? sanitize_email(wp_unslash($_GET['email'])) : '';
 		$opts = get_option('product_images_settings', []);
 		$opts['xpay_token'] = $token;
+		if ($email) {
+			$opts['xpay_email'] = $email;
+		}
 		update_option('product_images_settings', $opts);
+		// Record the site -> account (email) mapping, then prime the quota.
+		Product_Images_Provider_Xpay_Managed::connect($email);
 		Product_Images_Provider_Xpay_Managed::get_usage();
 		wp_safe_redirect(self::settings_url('ai-features', 'connected'));
 		exit;
