@@ -61,13 +61,19 @@ Those plugins make your images **load** fast. This one makes them **get found an
 
 Read the code, open an issue, or send a pull request: <https://github.com/xpaysh/product-images-for-woocommerce>. Built by xpay&#10022; Commerce.
 
+The illustrative product photos bundled with the plugin (in `public/img/`) were generated with FLUX.1 [schnell] and Recraft; their outputs are freely usable and GPL-compatible.
+
 == Third-party services ==
+
+This plugin makes **no autonomous or background calls**. The six always-on tools run entirely on your site. The plugin contacts our servers only after you connect (sign in), and only when you take an explicit action.
+
+When you sign in, your site URL, WordPress / WooCommerce / plugin versions and email are sent to the xpay&#10022; Commerce API (product-images.xpay.sh) to link this site to your account.
 
 When you use an AI tool, the image URL you select is sent to the xpay&#10022; Commerce API (product-images.xpay.sh), which runs the model on Replicate (models such as cjwbw/rembg, black-forest-labs/flux-schnell, nightmareai/real-esrgan and lucataco/moondream) and meters your quota. No AI-provider API key is stored on your site. Bundle-pack purchases are completed through Stripe Checkout.
 
-The plugin can also send anonymous install info to xpay&#10022; Commerce (product-images.xpay.sh) for diagnostics: your site URL and slug, your WordPress / WooCommerce / plugin versions, and your active product count. This is opt-in, controlled by a single toggle on Settings, Privacy, and you can delete it there at any time.
+When you click "See how AI shoppers read your store" (or a product's "Why?") on the AI Shopper Image Audit screen, the plugin sends that screen's aggregate audit numbers (your site URL, WordPress / WooCommerce / plugin versions, product count, overall score, and how many products fail each check) to the xpay&#10022; Commerce API (product-images.xpay.sh) to generate a plain-language explanation. No image files and no order or customer data are sent. This only happens when you click.
 
-When you click "See how AI shoppers read your store" (or a product's "Why?") on the AI Shopper Image Audit screen, the plugin sends that screen's aggregate audit numbers (your site URL, WordPress / WooCommerce / plugin versions, product count, overall score, and how many products fail each check) to the xpay&#10022; Commerce API (product-images.xpay.sh) to generate a plain-language explanation. No image files and no order or customer data are sent. This only happens when you click; the audit itself runs entirely on your site with no network calls.
+You can disconnect at any time from Settings, Privacy, which removes the stored sign-in token from your site.
 
 * xpay&#10022; Commerce API: <https://product-images.xpay.sh> ([terms](https://www.xpay.sh/legal/terms/), [privacy](https://www.xpay.sh/legal/privacy-policy/))
 * Replicate: <https://replicate.com> ([terms](https://replicate.com/terms), [privacy](https://replicate.com/privacy))

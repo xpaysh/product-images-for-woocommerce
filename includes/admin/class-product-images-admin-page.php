@@ -537,66 +537,46 @@ class Product_Images_Admin_Page {
 	}
 
 	private static function tab_privacy() {
-		$enabled  = Product_Images_Install_Ping::is_enabled();
-		$slug     = Product_Images_Install_Ping::slug();
-		$hash8    = $enabled ? substr(Product_Images_Install_Ping::api_key_hash(), 0, 8) : '—';
-		$last     = (int) get_option(Product_Images_Install_Ping::OPT_LAST_PING_TS, 0);
-		$base_url = Product_Images_Install_Ping::base_url();
+		$mode  = Product_Images_Plugin::auth_mode();
+		$opts  = get_option('product_images_settings', []);
+		$email = isset($opts['xpay_email']) ? $opts['xpay_email'] : '';
+		$host  = wp_parse_url(home_url(), PHP_URL_HOST);
 		?>
-		<form method="post">
-			<?php wp_nonce_field('product_images_privacy'); ?>
-			<input type="hidden" name="product_images_privacy_action" value="save_toggle" />
-			<h3><?php esc_html_e('Install info', 'product-images-for-woocommerce'); ?></h3>
-			<p>
-				<label>
-					<input type="checkbox" name="product_images_phone_home" value="1" <?php checked($enabled, true); ?> />
-					<?php esc_html_e('Send anonymous install info', 'product-images-for-woocommerce'); ?>
-				</label>
-			</p>
-			<p class="description">
-				<?php esc_html_e('Your site URL and slug, your WordPress / WooCommerce / plugin versions, and your active product count are saved for diagnostics.', 'product-images-for-woocommerce'); ?>
-				<a href="https://www.xpay.sh/legal/privacy-policy/" target="_blank" rel="noopener"><?php esc_html_e('Privacy policy', 'product-images-for-woocommerce'); ?></a>
-			</p>
-			<p>
-				<button type="submit" class="button button-primary"><?php esc_html_e('Save', 'product-images-for-woocommerce'); ?></button>
-				<button type="submit" class="button button-secondary" name="product_images_privacy_action" value="delete_data"
-					formnovalidate
-					onclick="return confirm('<?php echo esc_js(__('Delete your install info from xpay.sh and turn the ping off?', 'product-images-for-woocommerce')); ?>');">
-					<?php esc_html_e('Delete my install info', 'product-images-for-woocommerce'); ?>
-				</button>
-			</p>
-		</form>
+		<h3><?php esc_html_e('What this plugin sends, and when', 'product-images-for-woocommerce'); ?></h3>
+		<p class="description"><?php esc_html_e('The six always-on tools on the Dashboard run entirely on your site and make no network calls. There is no background telemetry, heartbeat or activation ping.', 'product-images-for-woocommerce'); ?></p>
+		<p class="description"><?php esc_html_e('Once you connect, the plugin contacts the xpay✦ Commerce API (product-images.xpay.sh) only when you take one of these actions:', 'product-images-for-woocommerce'); ?></p>
+		<ul class="ul-disc" style="list-style:disc;margin-left:20px;">
+			<li><?php esc_html_e('When you sign in: your site URL, WordPress / WooCommerce / plugin versions and email, to link this site to your account.', 'product-images-for-woocommerce'); ?></li>
+			<li><?php esc_html_e('When you run an AI tool: the image URL you selected, so the model can process it (via Replicate). No AI provider key is stored on your site.', 'product-images-for-woocommerce'); ?></li>
+			<li><?php esc_html_e('When you click "See how AI shoppers read your store": that screen\'s aggregate audit numbers only. No image files, no order or customer data.', 'product-images-for-woocommerce'); ?></li>
+		</ul>
+		<p class="description"><a href="https://www.xpay.sh/legal/privacy-policy/" target="_blank" rel="noopener"><?php esc_html_e('Privacy policy', 'product-images-for-woocommerce'); ?></a></p>
 		<hr />
-		<h3><?php esc_html_e('What AI features send', 'product-images-for-woocommerce'); ?></h3>
-		<p class="description"><?php esc_html_e('When you use an AI feature, the image URL you choose is sent to the xpay✦ Commerce API, which runs the model on Replicate and meters your quota. No AI provider key is stored on your site. Bundle-pack purchases go through Stripe Checkout. The always-on features on the Dashboard make no network calls.', 'product-images-for-woocommerce'); ?></p>
-		<hr />
-		<h3><?php esc_html_e('Site identity', 'product-images-for-woocommerce'); ?></h3>
-		<table class="form-table" role="presentation">
-			<tr><th scope="row"><?php esc_html_e('Slug', 'product-images-for-woocommerce'); ?></th><td><code><?php echo esc_html($slug); ?></code></td></tr>
-			<tr><th scope="row"><?php esc_html_e('API key hash (first 8)', 'product-images-for-woocommerce'); ?></th><td><code><?php echo esc_html($hash8); ?>&hellip;</code></td></tr>
-			<tr><th scope="row"><?php esc_html_e('Backend URL', 'product-images-for-woocommerce'); ?></th><td><code><?php echo esc_html($base_url); ?></code></td></tr>
-			<tr>
-				<th scope="row"><?php esc_html_e('Last ping', 'product-images-for-woocommerce'); ?></th>
-				<td>
-					<?php
-					if ($last > 0) {
-						echo esc_html(sprintf(
-							/* translators: %s: human-readable time diff. */
-							__('%s ago', 'product-images-for-woocommerce'),
-							human_time_diff($last, time())
-						));
-					} else {
-						esc_html_e('Never', 'product-images-for-woocommerce');
-					}
-					?>
-				</td>
-			</tr>
-		</table>
+		<h3><?php esc_html_e('Connection', 'product-images-for-woocommerce'); ?></h3>
+		<?php if ('managed' === $mode): ?>
+			<table class="form-table" role="presentation">
+				<tr><th scope="row"><?php esc_html_e('Signed in as', 'product-images-for-woocommerce'); ?></th><td><code><?php echo esc_html($email ? $email : __('connected', 'product-images-for-woocommerce')); ?></code></td></tr>
+				<tr><th scope="row"><?php esc_html_e('Site', 'product-images-for-woocommerce'); ?></th><td><code><?php echo esc_html($host); ?></code></td></tr>
+			</table>
+			<form method="post">
+				<?php wp_nonce_field('product_images_privacy'); ?>
+				<input type="hidden" name="product_images_privacy_action" value="disconnect" />
+				<p>
+					<button type="submit" class="button"
+						onclick="return confirm('<?php echo esc_js(__('Disconnect this site? AI tools will turn off until you sign in again.', 'product-images-for-woocommerce')); ?>');">
+						<?php esc_html_e('Disconnect this site', 'product-images-for-woocommerce'); ?>
+					</button>
+				</p>
+				<p class="description"><?php esc_html_e('Removes the stored sign-in token and email from this site. Your images and settings are untouched.', 'product-images-for-woocommerce'); ?></p>
+			</form>
+		<?php else: ?>
+			<p class="description"><?php esc_html_e('Not connected. AI tools are off, and nothing is sent to our servers.', 'product-images-for-woocommerce'); ?></p>
+		<?php endif; ?>
 		<?php
 	}
 
 	/**
-	 * Handle the Privacy tab POST (install-ping toggle + delete).
+	 * Handle the Privacy tab POST (disconnect only).
 	 *
 	 * @return void
 	 */
@@ -610,27 +590,16 @@ class Product_Images_Admin_Page {
 		check_admin_referer('product_images_privacy');
 
 		$action = sanitize_key(wp_unslash($_POST['product_images_privacy_action']));
-		$notice = '';
-
-		if ('save_toggle' === $action) {
-			$was_enabled = Product_Images_Install_Ping::is_enabled();
-			$enabled     = isset($_POST['product_images_phone_home']) ? 1 : 0;
-			update_option(Product_Images_Install_Ping::OPT_ENABLED, $enabled, false);
-			if ($enabled && !$was_enabled) {
-				Product_Images_Install_Ping::ping('opt_in');
-			}
-			$notice = $enabled ? 'priv_enabled' : 'priv_disabled';
-		} elseif ('delete_data' === $action) {
-			$was_enabled = Product_Images_Install_Ping::is_enabled();
-			if (!$was_enabled) {
-				update_option(Product_Images_Install_Ping::OPT_ENABLED, 1, false);
-			}
-			$res = Product_Images_Install_Ping::delete_install();
-			update_option(Product_Images_Install_Ping::OPT_ENABLED, 0, false);
-			$notice = is_array($res) ? 'priv_deleted' : 'priv_delete_err';
+		if ('disconnect' === $action) {
+			$opts = get_option('product_images_settings', []);
+			unset($opts['xpay_token'], $opts['xpay_email']);
+			update_option('product_images_settings', $opts);
+			delete_option('product_images_last_usage');
+			wp_safe_redirect(self::settings_url('privacy', 'disconnected'));
+			exit;
 		}
 
-		wp_safe_redirect(self::settings_url('privacy', $notice));
+		wp_safe_redirect(self::settings_url('privacy'));
 		exit;
 	}
 
@@ -641,11 +610,8 @@ class Product_Images_Admin_Page {
 			return;
 		}
 		$map = array(
-			'priv_enabled'    => array('success', __('Install ping is on.', 'product-images-for-woocommerce')),
-			'priv_disabled'   => array('success', __('Install ping is off.', 'product-images-for-woocommerce')),
-			'priv_deleted'    => array('success', __('Your install info was deleted and the ping is now off.', 'product-images-for-woocommerce')),
-			'priv_delete_err' => array('error',   __('Could not delete your install info, try again, or contact support.', 'product-images-for-woocommerce')),
-			'connected'       => array('success', __('Connected to xpay✦ Commerce. AI features are ready.', 'product-images-for-woocommerce')),
+			'disconnected' => array('success', __('This site was disconnected. AI tools are off until you sign in again.', 'product-images-for-woocommerce')),
+			'connected'    => array('success', __('Connected to xpay✦ Commerce. AI features are ready.', 'product-images-for-woocommerce')),
 		);
 		if (!isset($map[$code])) {
 			return;
