@@ -174,25 +174,35 @@ class Product_Images_Admin_Page {
 
 			<?php // ── AI feature blocks ────────────────────────────────── ?>
 			<div class="pi-section-head">
-				<h2><?php esc_html_e('AI features', 'product-images-for-woocommerce'); ?></h2>
-				<?php if ($mode === 'managed'): ?>
-					<span class="product-images-pill product-images-pill-ok"><?php esc_html_e('Connected · xpay-managed', 'product-images-for-woocommerce'); ?></span>
-					<?php if ($usage): ?>
-						<span class="product-images-usage">
-							<?php
-							printf(
-								/* translators: 1: free image credits remaining, 2: bundle credits remaining. */
-								esc_html__('%1$d free this month · %2$d bundle credits', 'product-images-for-woocommerce'),
-								(int) $usage['free_remaining'],
-								(int) $usage['bundle_remaining']
-							);
-							?>
+				<div class="pi-section-title">
+					<h2><?php esc_html_e('AI Image Studio', 'product-images-for-woocommerce'); ?></h2>
+					<p class="pi-section-sub"><?php esc_html_e('Cutouts, lifestyle scenes, 4× upscaling and alt text — powered by xpay’s managed AI. No API key on your site, and 100 free images every month.', 'product-images-for-woocommerce'); ?></p>
+				</div>
+				<div class="pi-section-aside">
+					<?php if ($mode === 'managed'): ?>
+						<span class="pi-toggle pi-toggle-on" role="status">
+							<span class="pi-toggle-track"><span class="pi-toggle-knob"></span></span>
+							<span class="pi-toggle-label"><?php esc_html_e('AI features on', 'product-images-for-woocommerce'); ?></span>
 						</span>
+						<?php if ($usage): ?>
+							<span class="product-images-usage">
+								<?php
+								printf(
+									/* translators: 1: free image credits remaining, 2: bundle credits remaining. */
+									esc_html__('%1$d free this month · %2$d bundle credits', 'product-images-for-woocommerce'),
+									(int) $usage['free_remaining'],
+									(int) $usage['bundle_remaining']
+								);
+								?>
+							</span>
+						<?php endif; ?>
+					<?php else: ?>
+						<a class="pi-toggle pi-toggle-off" href="<?php echo esc_url(self::settings_url('ai-features')); ?>">
+							<span class="pi-toggle-track"><span class="pi-toggle-knob"></span></span>
+							<span class="pi-toggle-label"><?php esc_html_e('AI features off — turn on for 100 free/mo', 'product-images-for-woocommerce'); ?></span>
+						</a>
 					<?php endif; ?>
-				<?php else: ?>
-					<span class="product-images-pill product-images-pill-warn"><?php esc_html_e('Off — connect for 100 free/mo', 'product-images-for-woocommerce'); ?></span>
-					<a class="button" href="<?php echo esc_url(self::settings_url('ai-features')); ?>"><?php esc_html_e('Connect', 'product-images-for-woocommerce'); ?></a>
-				<?php endif; ?>
+				</div>
 			</div>
 
 			<?php $learn = esc_url(self::settings_url('ai-features')); ?>
