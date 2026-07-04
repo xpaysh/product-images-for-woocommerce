@@ -38,10 +38,11 @@ class Product_Images_Admin_Page {
 	 * @return void
 	 */
 	public static function maybe_activation_redirect() {
-		if (!get_transient('product_images_activation_redirect')) {
+		if (!get_option('product_images_activation_redirect')) {
 			return;
 		}
-		delete_transient('product_images_activation_redirect');
+		// Clear the flag first so a failed redirect can never loop.
+		delete_option('product_images_activation_redirect');
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if (isset($_GET['activate-multi']) || wp_doing_ajax() || is_network_admin()) {
 			return;

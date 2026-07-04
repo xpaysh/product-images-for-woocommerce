@@ -6,10 +6,13 @@
 .product-images-dash { margin-top: 8px; }
 .pi-hero {
 	display: flex; gap: 28px; align-items: center; justify-content: space-between;
-	background: linear-gradient(120deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+	background: linear-gradient(120deg, #0f1c4d 0%, #0a6b5f 52%, #00dc9c 100%);
 	color: #fff; border-radius: 16px; padding: 32px 36px; margin: 16px 0 28px;
-	box-shadow: 0 10px 30px -12px rgba(79,70,229,.45);
+	box-shadow: 0 10px 30px -12px rgba(15,28,77,.4);
 }
+/* On the brand hero, the primary CTA reads best as a white chip. */
+.pi-hero .button-primary { background: #fff; border-color: #fff; color: #0f1c4d; }
+.pi-hero .button-primary:hover { background: #eef2f1; border-color: #eef2f1; color: #0f1c4d; }
 .pi-hero-copy { max-width: 560px; }
 .pi-eyebrow { font-size: 11px; letter-spacing: 2px; margin: 0 0 6px; opacity: .8; }
 .pi-hero h2 { color: #fff; font-size: 26px; line-height: 1.25; margin: 0 0 10px; font-weight: 700; }

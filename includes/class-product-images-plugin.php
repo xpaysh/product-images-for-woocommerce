@@ -72,7 +72,10 @@ class Product_Images_Plugin {
 			wp_schedule_event(time() + WEEK_IN_SECONDS, 'weekly', 'product_images_weekly_ping');
 		}
 		// One-time post-activation redirect to the dashboard (bulk-activate-safe).
-		set_transient('product_images_activation_redirect', 1, 60);
+		// Use an option, not a transient: transients can be dropped by a
+		// persistent object cache between the activation request and the next
+		// page load, which silently kills the redirect on some hosts.
+		update_option('product_images_activation_redirect', 1, false);
 		Product_Images_Install_Ping::ping('activate');
 		flush_rewrite_rules();
 	}
