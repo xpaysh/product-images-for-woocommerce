@@ -135,7 +135,11 @@
 			why.addEventListener('click', function () { explainOne(row, why, card); });
 			actions.appendChild(why);
 
-			var fix = el('a', 'pia-fix', isManaged ? 'Fix it' : 'Fix it →');
+			// Severity of the worst issue drives the Fix-it colour.
+			var sev = (row.issues.indexOf('chatgpt') >= 0 || row.issues.indexOf('size') >= 0)
+				? 'high'
+				: (row.issues.indexOf('alt') >= 0 ? 'med' : 'low');
+			var fix = el('a', 'pia-fix pia-fix--' + sev, isManaged ? 'Fix it' : 'Fix it →');
 			fix.href = connectUrl;
 			actions.appendChild(fix);
 		}
@@ -278,7 +282,7 @@
 			var act = el('div', 'pia-explain-action');
 			act.appendChild(el('span', null, data.action));
 			if (withFix) {
-				var fix = el('a', 'button button-primary', 'Fix it — 100 free/mo');
+				var fix = el('a', 'pia-fix-brand', 'Fix it — 100 free/mo');
 				fix.href = connectUrl;
 				act.appendChild(fix);
 			}

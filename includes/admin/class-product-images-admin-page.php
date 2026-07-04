@@ -343,7 +343,7 @@ class Product_Images_Admin_Page {
 								<circle class="pia-ring-bg" cx="60" cy="60" r="52"></circle>
 								<circle class="pia-ring-fg" id="pia-ring-fg" cx="60" cy="60" r="52"></circle>
 							</svg>
-							<div class="pia-ring-num"><span id="pia-score">—</span><small>/100</small></div>
+							<div class="pia-ring-num"><span class="pia-num-inner"><span id="pia-score">—</span><small>/100</small></span></div>
 						</div>
 						<div class="pia-hero-copy">
 							<p class="pi-eyebrow"><?php esc_html_e('AI SHOPPER IMAGE AUDIT', 'product-images-for-woocommerce'); ?></p>
