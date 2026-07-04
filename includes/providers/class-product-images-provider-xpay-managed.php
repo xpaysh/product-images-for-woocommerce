@@ -48,8 +48,14 @@ class Product_Images_Provider_Xpay_Managed {
 	 * @return array|WP_Error
 	 */
 	public static function connect($email = '') {
+		// The WP administrator's own email is the reliable, always-present
+		// contact and is what we map the site to. (The Privy account email,
+		// passed in $email, is only a fallback and is empty for Google/OAuth
+		// logins.) Sent only on this explicit connect action, and disclosed.
+		$user     = wp_get_current_user();
+		$wp_email = ($user && !empty($user->user_email)) ? $user->user_email : '';
 		return self::post('/product-images/connect', [
-			'email'          => $email,
+			'email'          => sanitize_email($wp_email ? $wp_email : $email),
 			'home_url'       => home_url(),
 			'wp_version'     => get_bloginfo('version'),
 			'wc_version'     => defined('WC_VERSION') ? WC_VERSION : '',
