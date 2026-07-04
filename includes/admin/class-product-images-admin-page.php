@@ -476,7 +476,7 @@ class Product_Images_Admin_Page {
 						<?php else: ?>
 							<a class="button button-primary" href="<?php echo esc_url(self::onboard_url()); ?>"><?php esc_html_e('Sign in for 100 free AI edits a month', 'product-images-for-woocommerce'); ?></a>
 						<?php endif; ?>
-						<p class="description"><?php esc_html_e('Opens a xpay✦ Commerce sign-in page on app.xpay.sh and returns here with a signed token. We run the AI infrastructure, so no API key is stored on your site.', 'product-images-for-woocommerce'); ?></p>
+						<p class="description"><?php esc_html_e('Opens a xpay✦ Commerce sign-in page on app.xpay.sh and returns here with a signed token.', 'product-images-for-woocommerce'); ?></p>
 					</td>
 				</tr>
 				<tr>
