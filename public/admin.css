@@ -84,9 +84,13 @@
 	border: 2px dashed rgba(255,255,255,.96); border-radius: 8px;
 	box-shadow: 0 0 0 9999px rgba(17,24,39,.20);
 }
-.pi-cropframe-1x1  { width: 60%; aspect-ratio: 1 / 1; }
-.pi-cropframe-4x5  { height: 78%; aspect-ratio: 4 / 5; }
-.pi-cropframe-16x9 { width: 86%; aspect-ratio: 16 / 9; }
+.pi-cropframe-1x1  { height: 84%; aspect-ratio: 1 / 1; }
+.pi-cropframe-4x5  { height: 94%; aspect-ratio: 4 / 5; }
+.pi-cropframe-16x9 { width: 94%; aspect-ratio: 16 / 9; }
+/* Show the whole product (contained), so the crop frame encloses the subject
+   instead of slicing through it. */
+.pi-strip-crop .pi-cell { background: #f6f5f2; }
+.pi-strip-crop .pi-cell img { object-fit: contain; padding: 10px; }
 
 @media (max-width: 1100px) {
 	.pi-collage { grid-template-columns: repeat(4, 1fr); }

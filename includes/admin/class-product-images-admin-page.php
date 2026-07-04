@@ -310,9 +310,9 @@ class Product_Images_Admin_Page {
 				<?php // ── Row 3: Aspect-ratio Auto-crop (full width) ── ?>
 				<div class="pi-cc pi-cc-w6">
 					<div class="pi-strip pi-strip-crop">
-						<div class="pi-cell"><img src="<?php echo esc_url($img . 'sneaker.webp'); ?>" alt="" loading="lazy" decoding="async" /><span class="pi-cropframe pi-cropframe-1x1"></span><span class="pi-ratiochip">1:1 · GMC</span></div>
-						<div class="pi-cell"><img src="<?php echo esc_url($img . 'boot.webp'); ?>" alt="" loading="lazy" decoding="async" /><span class="pi-cropframe pi-cropframe-4x5"></span><span class="pi-ratiochip">4:5 · Pinterest</span></div>
-						<div class="pi-cell"><img src="<?php echo esc_url($img . 'perfume.webp'); ?>" alt="" loading="lazy" decoding="async" /><span class="pi-cropframe pi-cropframe-16x9"></span><span class="pi-ratiochip">16:9 · Video</span></div>
+						<div class="pi-cell"><img src="<?php echo esc_url($img . 'mug.webp'); ?>" alt="" loading="lazy" decoding="async" /><span class="pi-cropframe pi-cropframe-1x1"></span><span class="pi-ratiochip">1:1 · GMC</span></div>
+						<div class="pi-cell"><img src="<?php echo esc_url($img . 'perfume.webp'); ?>" alt="" loading="lazy" decoding="async" /><span class="pi-cropframe pi-cropframe-4x5"></span><span class="pi-ratiochip">4:5 · Pinterest</span></div>
+						<div class="pi-cell"><img src="<?php echo esc_url($img . 'sneaker.webp'); ?>" alt="" loading="lazy" decoding="async" /><span class="pi-cropframe pi-cropframe-16x9"></span><span class="pi-ratiochip">16:9 · Video</span></div>
 					</div>
 					<div class="pi-cc-foot">
 						<div>
