@@ -1,8 +1,8 @@
-=== Product Images for WooCommerce — AI Enhancer, Background Remover, Variation Flipper & Shoppable Video ===
+=== Product Images for WooCommerce ===
 Contributors: xpaysh
 Tags: woocommerce, product images, background remover, alt text, shoppable video
 Requires at least: 6.2
-Tested up to: 6.8
+Tested up to: 7.0
 Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPLv2 or later
@@ -50,6 +50,8 @@ Read the code, file an issue, or send a pull request: <https://github.com/xpaysh
 When you use an AI feature, the image URL you select is sent to xpay's API (api.xpay.sh), which runs the model on Replicate (models such as cjwbw/rembg, black-forest-labs/flux-schnell, nightmareai/real-esrgan and lucataco/moondream) and meters your quota. No AI-provider API key is stored on your site. Bundle-pack purchases are completed through Stripe Checkout.
 
 The plugin can also send anonymous install info to xpay (api.xpay.sh) for diagnostics — your site URL and slug, your WordPress / WooCommerce / plugin versions, and your active product count. This is opt-in and controlled by a single toggle on the Settings → Privacy tab; you can delete it there at any time.
+
+When you click "See how AI shoppers read your store" (or a product's "Why?") on the AI Shopper Image Audit screen, the plugin sends that screen's aggregate audit numbers — your site URL, WordPress / WooCommerce / plugin versions, product count, overall score, and how many products fail each check — to xpay's API (product-images.xpay.sh) to generate a plain-language explanation. No image files and no order or customer data are sent. This only happens when you click; the audit itself runs entirely on your site with no network calls.
 
 - Replicate — <https://replicate.com> ([terms](https://replicate.com/terms), [privacy](https://replicate.com/privacy))
 - xpay API — <https://api.xpay.sh> ([terms](https://www.xpay.sh/legal/terms/), [privacy](https://www.xpay.sh/legal/privacy-policy/))

@@ -14,7 +14,7 @@ class Product_Images_BG_Remover {
 	public static function ajax_remove() {
 		check_ajax_referer('product_images_action', '_wpnonce');
 		if (!current_user_can('upload_files')) wp_send_json_error(['error' => 'forbidden'], 403);
-		$attachment_id = isset($_POST['attachment_id']) ? (int) wp_unslash($_POST['attachment_id']) : 0;
+		$attachment_id = isset($_POST['attachment_id']) ? absint( wp_unslash( $_POST['attachment_id'] ) ) : 0;
 		$tier = (isset($_POST['tier']) && 'premium' === sanitize_key(wp_unslash($_POST['tier']))) ? 'premium' : 'default';
 		if (!$attachment_id) wp_send_json_error(['error' => 'missing_attachment_id']);
 		$res = Product_Images_Managed::run('bg_remove', $attachment_id, [], $tier);

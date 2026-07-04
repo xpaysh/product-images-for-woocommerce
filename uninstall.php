@@ -16,34 +16,37 @@ if (!defined('WP_UNINSTALL_PLUGIN')) { exit; }
 // 1. Best-effort uninstall ping — only if the merchant had opted in. Read the
 //    api_key + toggle + slug BEFORE deleting the options below. Synchronous,
 //    5s timeout, errors ignored. The plugin code isn't loaded during uninstall,
-//    so this is a standalone call rather than the Install_Ping class.
-$pi_phone_home = (int) get_option('product_images_phone_home', 0);
-$pi_api_key    = (string) get_option('product_images_ping_api_key', '');
-$pi_base_url   = (string) get_option('product_images_ping_base_url', 'https://product-images.xpay.sh');
-/** Honour the filter so self-hosted backends are reached at uninstall too. */
-$pi_base_url = (string) apply_filters('product_images_backend_base_url', $pi_base_url);
-$pi_host     = wp_parse_url(home_url(), PHP_URL_HOST);
-$pi_slug     = is_string($pi_host) ? strtolower(str_replace('.', '-', $pi_host)) : '';
+//    so this is a standalone call rather than the Install_Ping class. Wrapped in
+//    a closure so its locals stay out of global scope (PluginCheck prefix rule).
+(function () {
+	$phone_home = (int) get_option('product_images_phone_home', 0);
+	$api_key    = (string) get_option('product_images_ping_api_key', '');
+	$base_url   = (string) get_option('product_images_ping_base_url', 'https://product-images.xpay.sh');
+	/** Honour the filter so self-hosted backends are reached at uninstall too. */
+	$base_url = (string) apply_filters('product_images_backend_base_url', $base_url);
+	$host     = wp_parse_url(home_url(), PHP_URL_HOST);
+	$slug     = is_string($host) ? strtolower(str_replace('.', '-', $host)) : '';
 
-if (1 === $pi_phone_home && '' !== $pi_api_key && '' !== $pi_slug) {
-	wp_remote_request(
-		untrailingslashit($pi_base_url) . '/product-images/installs',
-		array(
-			'method'  => 'POST',
-			'timeout' => 5,
-			'headers' => array(
-				'Content-Type'   => 'application/json',
-				'Accept'         => 'application/json',
-				'X-Xpay-Api-Key' => hash('sha256', $pi_api_key),
-			),
-			'body'    => wp_json_encode(array(
-				'slug'     => $pi_slug,
-				'home_url' => home_url('/'),
-				'context'  => 'uninstall',
-			)),
-		)
-	);
-}
+	if (1 === $phone_home && '' !== $api_key && '' !== $slug) {
+		wp_remote_request(
+			untrailingslashit($base_url) . '/product-images/installs',
+			array(
+				'method'  => 'POST',
+				'timeout' => 5,
+				'headers' => array(
+					'Content-Type'   => 'application/json',
+					'Accept'         => 'application/json',
+					'X-Xpay-Api-Key' => hash('sha256', $api_key),
+				),
+				'body'    => wp_json_encode(array(
+					'slug'     => $slug,
+					'home_url' => home_url('/'),
+					'context'  => 'uninstall',
+				)),
+			)
+		);
+	}
+})();
 
 // 2. Delete plugin options.
 delete_option('product_images_settings');

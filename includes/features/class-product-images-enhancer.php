@@ -12,8 +12,8 @@ class Product_Images_Enhancer {
 	public static function ajax_enhance() {
 		check_ajax_referer('product_images_action', '_wpnonce');
 		if (!current_user_can('upload_files')) wp_send_json_error(['error' => 'forbidden'], 403);
-		$id = isset($_POST['attachment_id']) ? (int) wp_unslash($_POST['attachment_id']) : 0;
-		$scale = isset($_POST['scale']) ? max(2, min(4, (int) wp_unslash($_POST['scale']))) : 2;
+		$id = isset($_POST['attachment_id']) ? absint( wp_unslash( $_POST['attachment_id'] ) ) : 0;
+		$scale = isset($_POST['scale']) ? max(2, min(4, absint( wp_unslash( $_POST['scale'] ) ))) : 2;
 		$tier = (isset($_POST['tier']) && 'premium' === sanitize_key(wp_unslash($_POST['tier']))) ? 'premium' : 'default';
 		$res = Product_Images_Managed::run('enhance', $id, ['scale' => $scale], $tier);
 		if (is_wp_error($res)) wp_send_json_error(['error' => $res->get_error_code(), 'message' => $res->get_error_message()]);

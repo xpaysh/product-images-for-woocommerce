@@ -37,7 +37,11 @@ class Product_Images_Upload_Compliance {
 		$count = (int) get_option('product_images_compliance_count', 0);
 		if ($count <= 0) return;
 		echo '<div class="notice notice-info is-dismissible"><p>' .
-			sprintf(esc_html__('Product Images: auto-saved %d AI-shopper-compatible JPEG siblings for your WebP/AVIF uploads. ChatGPT can now render them.', 'product-images-for-woocommerce'), $count) .
+			esc_html( sprintf(
+				/* translators: %d: number of JPEG sibling images that were auto-created. */
+				__('Product Images: auto-saved %d AI-shopper-compatible JPEG siblings for your WebP/AVIF uploads. ChatGPT can now render them.', 'product-images-for-woocommerce'),
+				$count
+			) ) .
 			'</p></div>';
 	}
 }

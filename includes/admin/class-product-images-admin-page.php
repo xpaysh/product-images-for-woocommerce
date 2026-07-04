@@ -111,55 +111,78 @@ class Product_Images_Admin_Page {
 		return $out;
 	}
 
+	/**
+	 * Cache-busting asset version: the file's mtime when it exists, so a changed
+	 * stylesheet/script is always refetched even without a plugin version bump;
+	 * falls back to the plugin version. Avoids the "reinstalled but browser served
+	 * a stale admin.css" trap.
+	 *
+	 * @param string $rel Path relative to the plugin root (e.g. 'public/admin.css').
+	 * @return string
+	 */
+	private static function asset_ver($rel) {
+		$path = PRODUCT_IMAGES_DIR . $rel;
+		$mtime = file_exists($path) ? filemtime($path) : 0;
+		return $mtime ? (string) $mtime : PRODUCT_IMAGES_VERSION;
+	}
+
 	public static function assets($hook) {
 		if (strpos($hook, 'product-images') === false) return;
-		wp_enqueue_style('product-images-admin', PRODUCT_IMAGES_URL . 'public/admin.css', [], PRODUCT_IMAGES_VERSION);
-		wp_enqueue_script('product-images-admin', PRODUCT_IMAGES_URL . 'public/admin.js', ['jquery'], PRODUCT_IMAGES_VERSION, true);
+		wp_enqueue_style('product-images-admin', PRODUCT_IMAGES_URL . 'public/admin.css', [], self::asset_ver('public/admin.css'));
+		wp_enqueue_script('product-images-admin', PRODUCT_IMAGES_URL . 'public/admin.js', ['jquery'], self::asset_ver('public/admin.js'), true);
 		wp_localize_script('product-images-admin', 'PRODUCT_IMAGES', [
 			'ajax_url' => admin_url('admin-ajax.php'),
 			'nonce' => wp_create_nonce('product_images_action'),
 			'api_base' => PRODUCT_IMAGES_API_BASE,
 			'app_base' => PRODUCT_IMAGES_APP_BASE,
 		]);
+		// The audit page app (progressive local scan + soft explain CTA).
+		if (strpos($hook, 'product-images-audit') !== false) {
+			wp_enqueue_script('product-images-audit', PRODUCT_IMAGES_URL . 'public/audit.js', ['product-images-admin'], self::asset_ver('public/audit.js'), true);
+		}
 	}
 
 	public static function render_dashboard() {
 		$mode = Product_Images_Plugin::auth_mode();
 		$usage = get_option('product_images_last_usage', null);
 		?>
-		<div class="wrap product-images-wrap">
-			<h1><?php esc_html_e('Product Images for WooCommerce', 'product-images-for-woocommerce'); ?></h1>
-			<p class="product-images-hero"><?php esc_html_e('The 2026 image stack — make your products render in ChatGPT, Perplexity &amp; Google AI.', 'product-images-for-woocommerce'); ?></p>
+		<?php $img = PRODUCT_IMAGES_URL . 'public/img/'; ?>
+		<div class="wrap product-images-wrap product-images-dash">
+			<h1 class="screen-reader-text"><?php esc_html_e('Product Images for WooCommerce', 'product-images-for-woocommerce'); ?></h1>
 
-			<h2><?php esc_html_e('Free &amp; always on — no account, no API', 'product-images-for-woocommerce'); ?></h2>
-			<ul class="product-images-moat">
-				<li><strong><?php esc_html_e('AI Shopper Image Audit', 'product-images-for-woocommerce'); ?></strong> — <?php esc_html_e('per-product score with specific fixes for ChatGPT, Google AI, Pinterest, Amazon Rufus.', 'product-images-for-woocommerce'); ?></li>
-				<li><strong><?php esc_html_e('Format-aware delivery', 'product-images-for-woocommerce'); ?></strong> — <?php esc_html_e('JPEG/PNG to AI shoppers, WebP/AVIF to browsers (Agentic Commerce Protocol compliant).', 'product-images-for-woocommerce'); ?></li>
-				<li><strong><?php esc_html_e('Upload-time format compliance', 'product-images-for-woocommerce'); ?></strong> — <?php esc_html_e('auto-creates an AI-shopper-compatible JPEG sibling for every WebP/AVIF upload.', 'product-images-for-woocommerce'); ?></li>
-				<li><strong><?php esc_html_e('Variation hover-swap', 'product-images-for-woocommerce'); ?></strong> — <?php esc_html_e('block-theme-native image flip on product cards.', 'product-images-for-woocommerce'); ?></li>
-				<li><strong><?php esc_html_e('Shoppable video block', 'product-images-for-woocommerce'); ?></strong> — <?php esc_html_e('Gutenberg block with an add-to-cart overlay.', 'product-images-for-woocommerce'); ?></li>
-				<li><strong><?php esc_html_e('Image dedupe', 'product-images-for-woocommerce'); ?></strong> — <?php esc_html_e('perceptual-hash detection of duplicate product images.', 'product-images-for-woocommerce'); ?></li>
-			</ul>
-			<p><a class="button button-primary button-hero" href="<?php echo esc_url(admin_url('admin.php?page=product-images-audit')); ?>"><?php esc_html_e('Run the AI Shopper Audit →', 'product-images-for-woocommerce'); ?></a></p>
+			<?php // ── Hero ─────────────────────────────────────────────── ?>
+			<div class="pi-hero">
+				<div class="pi-hero-copy">
+					<p class="pi-eyebrow"><?php esc_html_e('AI SHOPPER IMAGE STACK', 'product-images-for-woocommerce'); ?></p>
+					<h2><?php esc_html_e('Make every product photo render in ChatGPT, Perplexity &amp; Google AI', 'product-images-for-woocommerce'); ?></h2>
+					<p class="pi-hero-sub"><?php esc_html_e('One-click background removal, AI lifestyle scenes, 4× upscaling and AI-shopper-aware delivery — right inside WooCommerce.', 'product-images-for-woocommerce'); ?></p>
+					<p class="pi-hero-cta">
+						<a class="button button-primary button-hero" href="<?php echo esc_url(admin_url('admin.php?page=product-images-audit')); ?>"><?php esc_html_e('Run the AI Shopper Audit →', 'product-images-for-woocommerce'); ?></a>
+						<?php if ($mode !== 'managed'): ?>
+							<a class="pi-hero-link" href="<?php echo esc_url(self::settings_url('ai-features')); ?>"><?php esc_html_e('Turn on AI features', 'product-images-for-woocommerce'); ?></a>
+						<?php endif; ?>
+					</p>
+				</div>
+				<?php // Bundled local product photo (PluginCheck-safe — no remote asset). ?>
+				<div class="pi-hero-visual" aria-hidden="true">
+					<div class="pi-shot pi-shot-hero">
+						<img class="pi-shot-img" src="<?php echo esc_url($img . 'scene-bottle.webp'); ?>" alt="" loading="lazy" decoding="async" />
+						<span class="pi-pill"><span class="pi-spin"></span><?php esc_html_e('Enhancing product photo', 'product-images-for-woocommerce'); ?></span>
+					</div>
+				</div>
+			</div>
 
-			<h2><?php esc_html_e('Add AI features (optional)', 'product-images-for-woocommerce'); ?></h2>
-			<ul class="product-images-features">
-				<li><strong><?php esc_html_e('AI Background Remover + Scene Generator', 'product-images-for-woocommerce'); ?></strong> — <?php esc_html_e('cutout or lifestyle backgrounds, single or bulk.', 'product-images-for-woocommerce'); ?></li>
-				<li><strong><?php esc_html_e('AI Image Enhancer', 'product-images-for-woocommerce'); ?></strong> — <?php esc_html_e('2x/4x upscale, denoise, sharpen.', 'product-images-for-woocommerce'); ?></li>
-				<li><strong><?php esc_html_e('AI Alt Text', 'product-images-for-woocommerce'); ?></strong> — <?php esc_html_e('bulk-fix missing alt text for SEO + AI shoppers.', 'product-images-for-woocommerce'); ?></li>
-				<li><strong><?php esc_html_e('Marketplace aspect-ratio auto-crop', 'product-images-for-woocommerce'); ?></strong> — <?php esc_html_e('subject-aware 1:1, 4:5, 16:9.', 'product-images-for-woocommerce'); ?></li>
-			</ul>
-
-			<div class="product-images-status">
-				<strong><?php esc_html_e('AI connection:', 'product-images-for-woocommerce'); ?></strong>
+			<?php // ── AI feature blocks ────────────────────────────────── ?>
+			<div class="pi-section-head">
+				<h2><?php esc_html_e('AI features', 'product-images-for-woocommerce'); ?></h2>
 				<?php if ($mode === 'managed'): ?>
-					<span class="product-images-pill product-images-pill-ok"><?php esc_html_e('xpay-managed', 'product-images-for-woocommerce'); ?></span>
+					<span class="product-images-pill product-images-pill-ok"><?php esc_html_e('Connected · xpay-managed', 'product-images-for-woocommerce'); ?></span>
 					<?php if ($usage): ?>
 						<span class="product-images-usage">
 							<?php
 							printf(
 								/* translators: 1: free image credits remaining, 2: bundle credits remaining. */
-								esc_html__('%1$d free remaining · %2$d bundle credits', 'product-images-for-woocommerce'),
+								esc_html__('%1$d free this month · %2$d bundle credits', 'product-images-for-woocommerce'),
 								(int) $usage['free_remaining'],
 								(int) $usage['bundle_remaining']
 							);
@@ -167,20 +190,189 @@ class Product_Images_Admin_Page {
 						</span>
 					<?php endif; ?>
 				<?php else: ?>
-					<span class="product-images-pill product-images-pill-warn"><?php esc_html_e('Not connected — AI features off', 'product-images-for-woocommerce'); ?></span>
-					<a class="button" href="<?php echo esc_url(self::settings_url('ai-features')); ?>"><?php esc_html_e('Connect AI features', 'product-images-for-woocommerce'); ?></a>
+					<span class="product-images-pill product-images-pill-warn"><?php esc_html_e('Off — connect for 100 free/mo', 'product-images-for-woocommerce'); ?></span>
+					<a class="button" href="<?php echo esc_url(self::settings_url('ai-features')); ?>"><?php esc_html_e('Connect', 'product-images-for-woocommerce'); ?></a>
 				<?php endif; ?>
+			</div>
+
+			<?php $learn = esc_url(self::settings_url('ai-features')); ?>
+			<div class="pi-collage">
+
+				<?php // ── Row 1: Background Remover (wide) + Scene Generator (narrow) ── ?>
+				<div class="pi-cc pi-cc-w4">
+					<div class="pi-strip">
+						<span class="pi-pill"><span class="pi-spin"></span><?php esc_html_e('Removing background', 'product-images-for-woocommerce'); ?></span>
+						<div class="pi-cell pi-cell-cut">
+							<img src="<?php echo esc_url($img . 'sneaker.webp'); ?>" alt="" loading="lazy" decoding="async" />
+							<span class="pi-cut-band"></span>
+						</div>
+						<div class="pi-cell"><img src="<?php echo esc_url($img . 'mug.webp'); ?>" alt="" loading="lazy" decoding="async" /></div>
+						<div class="pi-cell"><img src="<?php echo esc_url($img . 'boot.webp'); ?>" alt="" loading="lazy" decoding="async" /></div>
+						<div class="pi-cell"><img src="<?php echo esc_url($img . 'handbag.webp'); ?>" alt="" loading="lazy" decoding="async" /></div>
+					</div>
+					<div class="pi-cc-foot">
+						<div>
+							<h3><?php esc_html_e('Background Remover', 'product-images-for-woocommerce'); ?></h3>
+							<p><?php esc_html_e('The fast, precise cutout AI shoppers and marketplaces expect — one photo or a bulk catalog pass.', 'product-images-for-woocommerce'); ?></p>
+						</div>
+						<a class="pi-learn" href="<?php echo $learn; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"><?php esc_html_e('Learn more', 'product-images-for-woocommerce'); ?></a>
+					</div>
+				</div>
+
+				<div class="pi-cc pi-cc-w2">
+					<div class="pi-strip">
+						<div class="pi-cell">
+							<img src="<?php echo esc_url($img . 'scene-bottle.webp'); ?>" alt="" loading="lazy" decoding="async" />
+							<span class="pi-tag"><?php esc_html_e('AI lifestyle scene', 'product-images-for-woocommerce'); ?></span>
+						</div>
+					</div>
+					<div class="pi-cc-foot">
+						<div>
+							<h3><?php esc_html_e('Scene Generator', 'product-images-for-woocommerce'); ?></h3>
+							<p><?php esc_html_e('Drop the product into editorial, seasonal scenes.', 'product-images-for-woocommerce'); ?></p>
+						</div>
+						<a class="pi-learn" href="<?php echo $learn; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"><?php esc_html_e('Learn more', 'product-images-for-woocommerce'); ?></a>
+					</div>
+				</div>
+
+				<?php // ── Row 2: Image Enhancer (narrow) + AI Alt Text (wide) ── ?>
+				<div class="pi-cc pi-cc-w2">
+					<div class="pi-strip">
+						<div class="pi-cell pi-shot-sharpen">
+							<img src="<?php echo esc_url($img . 'waterbottle.webp'); ?>" alt="" loading="lazy" decoding="async" />
+							<span class="pi-chip">4×</span>
+						</div>
+					</div>
+					<div class="pi-cc-foot">
+						<div>
+							<h3><?php esc_html_e('Image Enhancer', 'product-images-for-woocommerce'); ?></h3>
+							<p><?php esc_html_e('Upscale 2× / 4×, denoise and sharpen.', 'product-images-for-woocommerce'); ?></p>
+						</div>
+						<a class="pi-learn" href="<?php echo $learn; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"><?php esc_html_e('Learn more', 'product-images-for-woocommerce'); ?></a>
+					</div>
+				</div>
+
+				<div class="pi-cc pi-cc-w4">
+					<div class="pi-strip">
+						<div class="pi-cell"><img src="<?php echo esc_url($img . 'sweater.webp'); ?>" alt="" loading="lazy" decoding="async" /></div>
+						<div class="pi-cell"><img src="<?php echo esc_url($img . 'perfume.webp'); ?>" alt="" loading="lazy" decoding="async" /></div>
+						<div class="pi-cell"><img src="<?php echo esc_url($img . 'handbag.webp'); ?>" alt="" loading="lazy" decoding="async" /></div>
+						<span class="pi-caption"><span class="pi-caption-dot"></span><?php esc_html_e('“Mustard ribbed-knit crewneck sweater, folded”', 'product-images-for-woocommerce'); ?></span>
+					</div>
+					<div class="pi-cc-foot">
+						<div>
+							<h3><?php esc_html_e('AI Alt Text', 'product-images-for-woocommerce'); ?></h3>
+							<p><?php esc_html_e('Descriptive alt text for SEO and AI shoppers — bulk-fix a whole catalog in one pass.', 'product-images-for-woocommerce'); ?></p>
+						</div>
+						<a class="pi-learn" href="<?php echo $learn; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"><?php esc_html_e('Learn more', 'product-images-for-woocommerce'); ?></a>
+					</div>
+				</div>
+
+				<?php // ── Row 3: Aspect-ratio Auto-crop (full width) ── ?>
+				<div class="pi-cc pi-cc-w6">
+					<div class="pi-strip pi-strip-crop">
+						<div class="pi-cell"><img src="<?php echo esc_url($img . 'sneaker.webp'); ?>" alt="" loading="lazy" decoding="async" /><span class="pi-ratiochip">1:1 · GMC</span></div>
+						<div class="pi-cell"><img src="<?php echo esc_url($img . 'boot.webp'); ?>" alt="" loading="lazy" decoding="async" /><span class="pi-ratiochip">4:5 · Pinterest</span></div>
+						<div class="pi-cell"><img src="<?php echo esc_url($img . 'perfume.webp'); ?>" alt="" loading="lazy" decoding="async" /><span class="pi-ratiochip">16:9 · Video</span></div>
+					</div>
+					<div class="pi-cc-foot">
+						<div>
+							<h3><?php esc_html_e('Aspect-ratio Auto-crop', 'product-images-for-woocommerce'); ?></h3>
+							<p><?php esc_html_e('Subject-aware crop to every feed’s shape — 1:1, 4:5, 16:9 — without lopping off the product.', 'product-images-for-woocommerce'); ?></p>
+						</div>
+						<a class="pi-learn" href="<?php echo $learn; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"><?php esc_html_e('Learn more', 'product-images-for-woocommerce'); ?></a>
+					</div>
+				</div>
+			</div>
+
+			<?php // ── Always-on local features ─────────────────────────── ?>
+			<div class="pi-section-head">
+				<h2><?php esc_html_e('Free &amp; always on', 'product-images-for-woocommerce'); ?></h2>
+				<span class="product-images-usage"><?php esc_html_e('No account, no API key, no network calls.', 'product-images-for-woocommerce'); ?></span>
+			</div>
+
+			<div class="pi-grid pi-grid-local">
+				<?php
+				self::local_tile('audit', esc_html__('AI Shopper Image Audit', 'product-images-for-woocommerce'), esc_html__('Per-product score with specific fixes for ChatGPT, Google AI, Pinterest, Amazon Rufus.', 'product-images-for-woocommerce'));
+				self::local_tile('deliver', esc_html__('Format-aware delivery', 'product-images-for-woocommerce'), esc_html__('JPEG/PNG to AI shoppers, WebP/AVIF to browsers (Agentic Commerce Protocol).', 'product-images-for-woocommerce'));
+				self::local_tile('compliance', esc_html__('Upload-time compliance', 'product-images-for-woocommerce'), esc_html__('Auto-creates an AI-shopper JPEG sibling for every WebP/AVIF upload.', 'product-images-for-woocommerce'));
+				self::local_tile('flip', esc_html__('Variation hover-swap', 'product-images-for-woocommerce'), esc_html__('Block-theme-native image flip on product cards.', 'product-images-for-woocommerce'));
+				self::local_tile('video', esc_html__('Shoppable video block', 'product-images-for-woocommerce'), esc_html__('Gutenberg block with an add-to-cart overlay.', 'product-images-for-woocommerce'));
+				self::local_tile('dedupe', esc_html__('Image dedupe', 'product-images-for-woocommerce'), esc_html__('Perceptual-hash detection of duplicate product images.', 'product-images-for-woocommerce'));
+				?>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * A compact always-on feature tile with an inline icon.
+	 *
+	 * @param string $kind  Icon key.
+	 * @param string $title Escaped title.
+	 * @param string $desc  Escaped description.
+	 * @return void
+	 */
+	private static function local_tile($kind, $title, $desc) {
+		?>
+		<div class="pi-card pi-card-local">
+			<span class="pi-ico pi-ico-<?php echo esc_attr($kind); ?>" aria-hidden="true"></span>
+			<div class="pi-card-body">
+				<h3><?php echo esc_html($title); ?></h3>
+				<p><?php echo esc_html($desc); ?></p>
 			</div>
 		</div>
 		<?php
 	}
 
 	public static function render_audit() {
+		$mode = Product_Images_Plugin::auth_mode();
 		?>
-		<div class="wrap product-images-wrap">
-			<h1><?php esc_html_e('AI Shopper Image Audit', 'product-images-for-woocommerce'); ?></h1>
-			<p><?php esc_html_e('Per-product score across ChatGPT, Google AI Mode, Pinterest, Amazon Rufus. Open any product to see its score in the right sidebar.', 'product-images-for-woocommerce'); ?></p>
-			<div id="product-images-audit-app"><em><?php esc_html_e('Loading audit…', 'product-images-for-woocommerce'); ?></em></div>
+		<div class="wrap product-images-wrap product-images-audit">
+			<h1 class="screen-reader-text"><?php esc_html_e('AI Shopper Image Audit', 'product-images-for-woocommerce'); ?></h1>
+
+			<div id="pia-app"
+				data-connect="<?php echo esc_url(self::settings_url('ai-features')); ?>"
+				data-managed="<?php echo $mode === 'managed' ? '1' : '0'; ?>">
+
+				<?php // ── Hero: store score + stat tiles + soft (lead-capture) CTA ── ?>
+				<div class="pia-hero">
+					<div class="pia-hero-main">
+						<div class="pia-ring" id="pia-ring" aria-hidden="true">
+							<svg viewBox="0 0 120 120">
+								<circle class="pia-ring-bg" cx="60" cy="60" r="52"></circle>
+								<circle class="pia-ring-fg" id="pia-ring-fg" cx="60" cy="60" r="52"></circle>
+							</svg>
+							<div class="pia-ring-num"><span id="pia-score">—</span><small>/100</small></div>
+						</div>
+						<div class="pia-hero-copy">
+							<p class="pi-eyebrow"><?php esc_html_e('AI SHOPPER IMAGE AUDIT', 'product-images-for-woocommerce'); ?></p>
+							<h2 id="pia-verdict"><?php esc_html_e('Scoring your catalog…', 'product-images-for-woocommerce'); ?></h2>
+							<p class="pia-hero-sub"><?php esc_html_e('How well ChatGPT, Google AI Mode, Perplexity, Pinterest and Amazon Rufus can read and recommend your product images.', 'product-images-for-woocommerce'); ?></p>
+							<div class="pia-stats" id="pia-stats"></div>
+							<p class="pia-cta-row">
+								<button type="button" class="button button-primary button-hero" id="pia-explain">
+									<?php esc_html_e('See how AI shoppers read your store →', 'product-images-for-woocommerce'); ?>
+								</button>
+								<span class="pia-progress" id="pia-progress"></span>
+							</p>
+							<div class="pia-explain-out" id="pia-explain-out" hidden></div>
+						</div>
+					</div>
+				</div>
+
+				<?php // ── Product cards (populated progressively by audit.js) ── ?>
+				<div class="pia-toolbar">
+					<h3 id="pia-grid-title"><?php esc_html_e('Products', 'product-images-for-woocommerce'); ?></h3>
+					<div class="pia-filters" id="pia-filters" hidden>
+						<button type="button" class="pia-chip-btn is-active" data-filter="all"><?php esc_html_e('All', 'product-images-for-woocommerce'); ?></button>
+						<button type="button" class="pia-chip-btn" data-filter="fail"><?php esc_html_e('Needs work', 'product-images-for-woocommerce'); ?></button>
+						<button type="button" class="pia-chip-btn" data-filter="pass"><?php esc_html_e('Passing', 'product-images-for-woocommerce'); ?></button>
+					</div>
+				</div>
+				<div class="pia-grid" id="pia-grid" aria-live="polite"></div>
+				<p class="pia-empty" id="pia-empty" hidden><?php esc_html_e('No published products to audit yet.', 'product-images-for-woocommerce'); ?></p>
+			</div>
 		</div>
 		<?php
 	}
@@ -201,6 +393,9 @@ class Product_Images_Admin_Page {
 		<div class="wrap product-images-wrap">
 			<h1><?php esc_html_e('Product Images — Settings', 'product-images-for-woocommerce'); ?></h1>
 			<h2 class="nav-tab-wrapper">
+				<a href="<?php echo esc_url(admin_url('admin.php?page=' . self::SLUG)); ?>" class="nav-tab">
+					<span class="dashicons dashicons-arrow-left-alt2" style="font-size:15px;line-height:1.6;height:15px;width:15px;"></span><?php esc_html_e('Dashboard', 'product-images-for-woocommerce'); ?>
+				</a>
 				<?php foreach ($tabs as $key => $label): ?>
 					<a href="<?php echo esc_url(self::settings_url($key)); ?>" class="nav-tab <?php echo ($current === $key) ? 'nav-tab-active' : ''; ?>">
 						<?php echo esc_html($label); ?>

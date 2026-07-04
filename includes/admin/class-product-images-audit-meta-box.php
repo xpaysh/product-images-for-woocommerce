@@ -27,7 +27,7 @@ class Product_Images_Audit_Meta_Box {
 		}
 		$score = (int) $audit['score'];
 		$class = $score >= 80 ? 'product-images-score-ok' : ($score >= 60 ? 'product-images-score-warn' : 'product-images-score-bad');
-		echo '<div class="product-images-score ' . esc_attr($class) . '">' . $score . ' / 100</div>';
+		echo '<div class="product-images-score ' . esc_attr($class) . '">' . esc_html($score) . ' / 100</div>';
 		if (empty($audit['findings'])) {
 			echo '<p>' . esc_html__('No issues — your images are AI-shopper ready.', 'product-images-for-woocommerce') . '</p>';
 		} else {
