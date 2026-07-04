@@ -2,11 +2,12 @@
 /**
  * Plugin Name:       Product Images for WooCommerce
  * Plugin URI:        https://productimages.xpay.sh
- * Description:       The 2026 image stack for WooCommerce stores — AI background removal, scene generation, image enhancer, smart alt text, modern variation flipper, shoppable video, and AI-shopper-aware delivery (so your products render in ChatGPT, Perplexity & Google AI).
+ * Description:       The 2026 image stack for WooCommerce stores: AI background removal, scene generation, image enhancer, alt text, variation flipper, shoppable video, and AI-shopper-aware delivery so your products render in ChatGPT, Perplexity and Google AI.
  * Version:           1.0.0
- * Requires at least: 6.2
+ * Requires at least: 6.5
  * Requires PHP:      7.4
- * Author:            xpay
+ * Requires Plugins:  woocommerce
+ * Author:            xpay✦ Commerce
  * Author URI:        https://xpay.sh
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
