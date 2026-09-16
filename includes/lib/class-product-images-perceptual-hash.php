@@ -5,7 +5,7 @@
 
 if (!defined('ABSPATH')) { exit; }
 
-class Product_Images_Perceptual_Hash {
+class Acpimg_Perceptual_Hash {
 
 	public static function dhash($path) {
 		if (!file_exists($path)) return null;

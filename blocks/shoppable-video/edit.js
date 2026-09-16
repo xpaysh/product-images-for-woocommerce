@@ -3,7 +3,7 @@
 	var el = wp.element.createElement;
 	var useBlockProps = wp.blockEditor.useBlockProps;
 	var TextControl = wp.components.TextControl;
-	wp.blocks.registerBlockType('product-images/shoppable-video', {
+	wp.blocks.registerBlockType('acpimg/shoppable-video', {
 		edit: function (props) {
 			var attrs = props.attributes;
 			return el('div', useBlockProps(), [

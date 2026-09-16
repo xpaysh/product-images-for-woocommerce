@@ -5,7 +5,7 @@
 // Per-product score: passes/fails ChatGPT, Google AI, Pinterest, Amazon Rufus.
 if (!defined('ABSPATH')) { exit; }
 
-class Product_Images_Audit {
+class Acpimg_Audit {
 
 	// Map an audit finding's channel to a compact issue key used by the UI
 	// cards and the store-level "explain" summary.
@@ -17,13 +17,13 @@ class Product_Images_Audit {
 	];
 
 	public static function boot() {
-		add_action('wp_ajax_product_images_audit_product', [__CLASS__, 'ajax_audit']);
-		add_action('wp_ajax_product_images_audit_scan', [__CLASS__, 'ajax_scan']);
-		add_action('wp_ajax_product_images_audit_explain', [__CLASS__, 'ajax_explain']);
+		add_action('wp_ajax_acpimg_audit_product', [__CLASS__, 'ajax_audit']);
+		add_action('wp_ajax_acpimg_audit_scan', [__CLASS__, 'ajax_scan']);
+		add_action('wp_ajax_acpimg_audit_explain', [__CLASS__, 'ajax_explain']);
 	}
 
 	public static function ajax_audit() {
-		check_ajax_referer('product_images_action', '_wpnonce');
+		check_ajax_referer('acpimg_action', '_wpnonce');
 		if (!current_user_can('edit_products')) wp_send_json_error(['error' => 'forbidden'], 403);
 		$product_id = isset($_POST['product_id']) ? absint(wp_unslash($_POST['product_id'])) : 0;
 		if (!$product_id) wp_send_json_error(['error' => 'missing_product_id']);
@@ -38,7 +38,7 @@ class Product_Images_Audit {
 	 * @return void
 	 */
 	public static function ajax_scan() {
-		check_ajax_referer('product_images_action', '_wpnonce');
+		check_ajax_referer('acpimg_action', '_wpnonce');
 		if (!current_user_can('edit_products')) wp_send_json_error(['error' => 'forbidden'], 403);
 
 		$offset = isset($_POST['offset']) ? absint(wp_unslash($_POST['offset'])) : 0;
@@ -107,7 +107,7 @@ class Product_Images_Audit {
 	 * @return void
 	 */
 	public static function ajax_explain() {
-		check_ajax_referer('product_images_action', '_wpnonce');
+		check_ajax_referer('acpimg_action', '_wpnonce');
 		if (!current_user_can('edit_products')) wp_send_json_error(['error' => 'forbidden'], 403);
 
 		$scope = (isset($_POST['scope']) && 'product' === sanitize_key(wp_unslash($_POST['scope']))) ? 'product' : 'store';
@@ -126,13 +126,13 @@ class Product_Images_Audit {
 			'home_url'       => home_url(),
 			'wp_version'     => get_bloginfo('version'),
 			'wc_version'     => defined('WC_VERSION') ? WC_VERSION : '',
-			'plugin_version' => PRODUCT_IMAGES_VERSION,
+			'plugin_version' => ACPIMG_VERSION,
 			'products'       => $products,
 			'score'          => $score,
 			'issues'         => $issues,
 		];
 
-		$res = wp_remote_post(PRODUCT_IMAGES_API_BASE . '/product-images/audit/explain', [
+		$res = wp_remote_post(ACPIMG_API_BASE . '/product-images/audit/explain', [
 			'timeout' => 12,
 			'headers' => ['Content-Type' => 'application/json'],
 			'body'    => wp_json_encode($payload),
@@ -162,46 +162,46 @@ class Product_Images_Audit {
 		$parts = [];
 		if (!empty($i['chatgpt'])) {
 			/* translators: %d: number of products. */
-			$parts[] = sprintf(_n('%d product ships WebP/AVIF that ChatGPT Shopping cannot render.', '%d products ship WebP/AVIF that ChatGPT Shopping cannot render.', $i['chatgpt'], 'product-images-for-woocommerce'), $i['chatgpt']);
+			$parts[] = sprintf(_n('%d product ships WebP/AVIF that ChatGPT Shopping cannot render.', '%d products ship WebP/AVIF that ChatGPT Shopping cannot render.', $i['chatgpt'], 'agentic-commerce-product-images'), $i['chatgpt']);
 		}
 		if (!empty($i['size'])) {
 			/* translators: %d: number of images below the size minimum. */
-			$parts[] = sprintf(_n('%d image is below Google AI Mode\'s 500×500 minimum.', '%d images are below Google AI Mode\'s 500×500 minimum.', $i['size'], 'product-images-for-woocommerce'), $i['size']);
+			$parts[] = sprintf(_n('%d image is below Google AI Mode\'s 500×500 minimum.', '%d images are below Google AI Mode\'s 500×500 minimum.', $i['size'], 'agentic-commerce-product-images'), $i['size']);
 		}
 		if (!empty($i['alt'])) {
 			/* translators: %d: number of images missing alt text. */
-			$parts[] = sprintf(_n('%d image has no alt text.', '%d images have no alt text.', $i['alt'], 'product-images-for-woocommerce'), $i['alt']);
+			$parts[] = sprintf(_n('%d image has no alt text.', '%d images have no alt text.', $i['alt'], 'agentic-commerce-product-images'), $i['alt']);
 		}
 		if (!empty($i['pinterest'])) {
 			/* translators: %d: number of images outside the preferred aspect ratio. */
-			$parts[] = sprintf(_n('%d image is outside Pinterest\'s preferred ratio.', '%d images are outside Pinterest\'s preferred ratio.', $i['pinterest'], 'product-images-for-woocommerce'), $i['pinterest']);
+			$parts[] = sprintf(_n('%d image is outside Pinterest\'s preferred ratio.', '%d images are outside Pinterest\'s preferred ratio.', $i['pinterest'], 'agentic-commerce-product-images'), $i['pinterest']);
 		}
 		$is_product = isset($p['scope']) && 'product' === $p['scope'];
-		$grade = $score >= 90 ? __('excellent', 'product-images-for-woocommerce') : ($score >= 75 ? __('good', 'product-images-for-woocommerce') : ($score >= 55 ? __('shaky', 'product-images-for-woocommerce') : __('at risk', 'product-images-for-woocommerce')));
+		$grade = $score >= 90 ? __('excellent', 'agentic-commerce-product-images') : ($score >= 75 ? __('good', 'agentic-commerce-product-images') : ($score >= 55 ? __('shaky', 'agentic-commerce-product-images') : __('at risk', 'agentic-commerce-product-images')));
 		if ($is_product) {
 			$headline = sprintf(
 				/* translators: 1: score, 2: grade word. */
-				__('This product scores %1$d/100 for AI shoppers, %2$s.', 'product-images-for-woocommerce'),
+				__('This product scores %1$d/100 for AI shoppers, %2$s.', 'agentic-commerce-product-images'),
 				$score,
 				$grade
 			);
-			$intro = __('AI assistants read this product’s image before a shopper ever does, and they are stricter than a browser. ', 'product-images-for-woocommerce');
-			$clear = __('This product’s image already meets the format, size and alt-text bars ChatGPT, Google AI Mode and Pinterest look for.', 'product-images-for-woocommerce');
+			$intro = __('AI assistants read this product’s image before a shopper ever does, and they are stricter than a browser. ', 'agentic-commerce-product-images');
+			$clear = __('This product’s image already meets the format, size and alt-text bars ChatGPT, Google AI Mode and Pinterest look for.', 'agentic-commerce-product-images');
 		} else {
 			$headline = sprintf(
 				/* translators: 1: score, 2: grade word. */
-				__('Your catalog scores %1$d/100 for AI shoppers, %2$s.', 'product-images-for-woocommerce'),
+				__('Your catalog scores %1$d/100 for AI shoppers, %2$s.', 'agentic-commerce-product-images'),
 				$score,
 				$grade
 			);
-			$intro = __('AI assistants read your product images before a shopper ever does, and they are stricter than a browser. ', 'product-images-for-woocommerce');
-			$clear = __('Your images already meet the format, size and alt-text bars ChatGPT, Google AI Mode and Pinterest look for. Keep new uploads in JPEG/PNG at 500px or larger.', 'product-images-for-woocommerce');
+			$intro = __('AI assistants read your product images before a shopper ever does, and they are stricter than a browser. ', 'agentic-commerce-product-images');
+			$clear = __('Your images already meet the format, size and alt-text bars ChatGPT, Google AI Mode and Pinterest look for. Keep new uploads in JPEG/PNG at 500px or larger.', 'agentic-commerce-product-images');
 		}
 		$body = $parts ? $intro . implode(' ', $parts) : $clear;
 		return [
 			'headline' => $headline,
 			'body'     => $body,
-			'action'   => $parts ? __('Connect to fix these in one pass.', 'product-images-for-woocommerce') : __('You are in good shape, keep it up.', 'product-images-for-woocommerce'),
+			'action'   => $parts ? __('Connect to fix these in one pass.', 'agentic-commerce-product-images') : __('You are in good shape, keep it up.', 'agentic-commerce-product-images'),
 			'source'   => 'deterministic-local',
 		];
 	}

@@ -5,7 +5,7 @@
 
 if (!defined('ABSPATH')) { exit; }
 
-class Product_Images_Image_Tools {
+class Acpimg_Image_Tools {
 
 	// Download a remote URL to a temp file. Returns local path or WP_Error.
 	public static function download($url) {
@@ -53,13 +53,13 @@ class Product_Images_Image_Tools {
 	// Save an in-memory editor to the WP uploads dir, return [url, path].
 	public static function save_as($editor, $filename, $mime = 'image/jpeg', $quality = 88) {
 		$uploads = wp_upload_dir();
-		$dir = trailingslashit($uploads['path']) . 'product-images';
+		$dir = trailingslashit($uploads['path']) . 'acpimg';
 		if (!is_dir($dir)) wp_mkdir_p($dir);
 		$path = $dir . '/' . $filename;
 		$editor->set_quality($quality);
 		$saved = $editor->save($path, $mime);
 		if (is_wp_error($saved)) return $saved;
-		$url = trailingslashit($uploads['url']) . 'product-images/' . $filename;
+		$url = trailingslashit($uploads['url']) . 'acpimg/' . $filename;
 		return ['url' => $url, 'path' => $saved['path']];
 	}
 

@@ -5,19 +5,19 @@
 // itself is local. Async: backend returns a cutout, finish() crops it.
 if (!defined('ABSPATH')) { exit; }
 
-class Product_Images_Auto_Crop {
+class Acpimg_Auto_Crop {
 
 	public static function boot() {
-		add_action('wp_ajax_product_images_auto_crop', [__CLASS__, 'ajax_run']);
-		add_filter('product_images_finish_job', [__CLASS__, 'finish_job'], 10, 6);
+		add_action('wp_ajax_acpimg_auto_crop', [__CLASS__, 'ajax_run']);
+		add_filter('acpimg_finish_job', [__CLASS__, 'finish_job'], 10, 6);
 	}
 
 	public static function ajax_run() {
-		check_ajax_referer('product_images_action', '_wpnonce');
+		check_ajax_referer('acpimg_action', '_wpnonce');
 		if (!current_user_can('upload_files')) wp_send_json_error(['error' => 'forbidden'], 403);
 		$id = isset($_POST['attachment_id']) ? absint( wp_unslash( $_POST['attachment_id'] ) ) : 0;
 		$ratio = isset($_POST['ratio']) ? sanitize_text_field(wp_unslash($_POST['ratio'])) : '1:1';
-		$res = Product_Images_Managed::run('auto_crop', $id, ['ratio' => $ratio], 'default');
+		$res = Acpimg_Managed::run('auto_crop', $id, ['ratio' => $ratio], 'default');
 		if (is_wp_error($res)) wp_send_json_error(['error' => $res->get_error_code(), 'message' => $res->get_error_message()]);
 		wp_send_json_success($res);
 	}
@@ -27,16 +27,16 @@ class Product_Images_Auto_Crop {
 	public static function finish($attachment_id, $output, $tier, $extra) {
 		$ratio = isset($extra['ratio']) ? (string) $extra['ratio'] : '1:1';
 		$path = get_attached_file($attachment_id);
-		if (!$path) return new WP_Error('product_images_no_attachment', 'attachment not found');
+		if (!$path) return new WP_Error('acpimg_no_attachment', 'attachment not found');
 		$mask_url = is_array($output) ? (isset($output[0]) ? $output[0] : null) : $output;
 		$bbox = $mask_url ? self::bbox_from_cutout($mask_url) : null;
 
-		$editor = Product_Images_Image_Tools::crop_to_aspect($path, $ratio, $bbox);
+		$editor = Acpimg_Image_Tools::crop_to_aspect($path, $ratio, $bbox);
 		if (is_wp_error($editor)) return $editor;
 		$filename = 'crop-' . sanitize_key($ratio) . '-' . $attachment_id . '.jpg';
-		$saved = Product_Images_Image_Tools::save_as($editor, $filename, 'image/jpeg', 88);
+		$saved = Acpimg_Image_Tools::save_as($editor, $filename, 'image/jpeg', 88);
 		if (is_wp_error($saved)) return $saved;
-		update_post_meta($attachment_id, '_product_images_crop_' . sanitize_key($ratio), esc_url_raw($saved['url']));
+		update_post_meta($attachment_id, '_acpimg_crop_' . sanitize_key($ratio), esc_url_raw($saved['url']));
 		return $saved;
 	}
 
@@ -46,7 +46,7 @@ class Product_Images_Auto_Crop {
 	}
 
 	private static function bbox_from_cutout($remote_url) {
-		$tmp = Product_Images_Image_Tools::download($remote_url);
+		$tmp = Acpimg_Image_Tools::download($remote_url);
 		if (is_wp_error($tmp)) return null;
 		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		$img = @imagecreatefrompng($tmp);

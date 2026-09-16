@@ -6,15 +6,15 @@
 
 if (!defined('ABSPATH')) { exit; }
 
-class Product_Images_Job_Queue {
+class Acpimg_Job_Queue {
 
 	public static function boot() {
-		add_action('product_images_cron_jobs_tick', [__CLASS__, 'drain']);
+		add_action('acpimg_cron_jobs_tick', [__CLASS__, 'drain']);
 	}
 
 	public static function create_table() {
 		global $wpdb;
-		$table = $wpdb->prefix . 'product_images_jobs';
+		$table = $wpdb->prefix . 'acpimg_jobs';
 		$charset = $wpdb->get_charset_collate();
 		$sql = "CREATE TABLE IF NOT EXISTS {$table} (
 			id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -43,7 +43,7 @@ class Product_Images_Job_Queue {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$wpdb->insert(
-			$wpdb->prefix . 'product_images_jobs',
+			$wpdb->prefix . 'acpimg_jobs',
 			[
 				'image_id'   => (int) $image_id,
 				'feature'    => sanitize_key($feature),
@@ -62,7 +62,7 @@ class Product_Images_Job_Queue {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$wpdb->insert(
-			$wpdb->prefix . 'product_images_jobs',
+			$wpdb->prefix . 'acpimg_jobs',
 			[
 				'image_id'      => (int) $image_id,
 				'feature'       => sanitize_key($feature),
@@ -85,7 +85,7 @@ class Product_Images_Job_Queue {
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(*) FROM %i WHERE status = %s",
-				$wpdb->prefix . 'product_images_jobs',
+				$wpdb->prefix . 'acpimg_jobs',
 				'pending'
 			)
 		);
@@ -101,7 +101,7 @@ class Product_Images_Job_Queue {
 
 	private static function start_pending($limit) {
 		global $wpdb;
-		$table = $wpdb->prefix . 'product_images_jobs';
+		$table = $wpdb->prefix . 'acpimg_jobs';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$rows = $wpdb->get_results($wpdb->prepare(
 			"SELECT * FROM %i WHERE status = %s ORDER BY id ASC LIMIT %d",
@@ -111,7 +111,7 @@ class Product_Images_Job_Queue {
 		foreach ($rows as $row) {
 			$payload = $row->payload ? json_decode($row->payload, true) : [];
 			$tier = isset($payload['tier']) ? $payload['tier'] : 'default';
-			$pid = Product_Images_Managed::start($row->feature, (int) $row->image_id, $payload, $tier);
+			$pid = Acpimg_Managed::start($row->feature, (int) $row->image_id, $payload, $tier);
 			if (is_wp_error($pid)) {
 				self::mark($row->id, 'failed', ['error' => $pid->get_error_message()]);
 				continue;
@@ -127,7 +127,7 @@ class Product_Images_Job_Queue {
 
 	private static function poll_awaiting($limit) {
 		global $wpdb;
-		$table = $wpdb->prefix . 'product_images_jobs';
+		$table = $wpdb->prefix . 'acpimg_jobs';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$rows = $wpdb->get_results($wpdb->prepare(
 			"SELECT * FROM %i WHERE status = %s ORDER BY id ASC LIMIT %d",
@@ -135,14 +135,14 @@ class Product_Images_Job_Queue {
 		));
 		if (!$rows) return;
 		foreach ($rows as $row) {
-			$st = Product_Images_Managed::poll($row->prediction_id);
+			$st = Acpimg_Managed::poll($row->prediction_id);
 			if (is_wp_error($st)) continue; // transient, retry next tick.
 			$status = isset($st['status']) ? $st['status'] : '';
 			if ($status === 'succeeded') {
 				$payload = $row->payload ? json_decode($row->payload, true) : [];
 				$tier = isset($payload['tier']) ? $payload['tier'] : 'default';
 				try {
-					$res = Product_Images_Managed::finish($row->feature, (int) $row->image_id, isset($st['output']) ? $st['output'] : null, $tier, $payload);
+					$res = Acpimg_Managed::finish($row->feature, (int) $row->image_id, isset($st['output']) ? $st['output'] : null, $tier, $payload);
 					if (is_wp_error($res)) {
 						self::mark($row->id, 'failed', ['error' => $res->get_error_message()]);
 					} else {
@@ -163,6 +163,6 @@ class Product_Images_Job_Queue {
 		$data = array_merge(['status' => $status, 'completed_at' => current_time('mysql', true)], $extra);
 		$formats = array_fill(0, count($data), '%s');
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$wpdb->update($wpdb->prefix . 'product_images_jobs', $data, ['id' => (int) $id], $formats, ['%d']);
+		$wpdb->update($wpdb->prefix . 'acpimg_jobs', $data, ['id' => (int) $id], $formats, ['%d']);
 	}
 }

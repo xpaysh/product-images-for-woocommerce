@@ -8,20 +8,20 @@
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * @package ProductImagesForWooCommerce
+ * @package AgenticCommerceProductImages
  */
 
 if (!defined('WP_UNINSTALL_PLUGIN')) { exit; }
 
 // 1. Delete plugin options (including legacy telemetry options from older builds).
-delete_option('product_images_settings');
-delete_option('product_images_last_usage');
-delete_option('product_images_compliance_count');
-delete_option('product_images_activation_redirect');
-delete_option('product_images_phone_home');
-delete_option('product_images_ping_api_key');
-delete_option('product_images_ping_base_url');
-delete_option('product_images_last_ping_ts');
+delete_option('acpimg_settings');
+delete_option('acpimg_last_usage');
+delete_option('acpimg_compliance_count');
+delete_option('acpimg_activation_redirect');
+delete_option('acpimg_phone_home');
+delete_option('acpimg_ping_api_key');
+delete_option('acpimg_ping_base_url');
+delete_option('acpimg_last_ping_ts');
 
 // 2. Delete attachment meta this plugin created.
 global $wpdb;
@@ -30,10 +30,10 @@ $wpdb->query(
 	$wpdb->prepare(
 		"DELETE FROM %i WHERE meta_key LIKE %s",
 		$wpdb->postmeta,
-		$wpdb->esc_like('_product_images_') . '%'
+		$wpdb->esc_like('_acpimg_') . '%'
 	)
 );
 
 // 3. Clear scheduled cron hooks (incl. the legacy weekly cron from older builds).
-wp_clear_scheduled_hook('product_images_cron_jobs_tick');
-wp_clear_scheduled_hook('product_images_weekly_ping');
+wp_clear_scheduled_hook('acpimg_cron_jobs_tick');
+wp_clear_scheduled_hook('acpimg_weekly_ping');

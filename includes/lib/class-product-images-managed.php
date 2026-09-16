@@ -12,7 +12,7 @@
 //   on later ticks, see class-product-images-job-queue.php.
 if (!defined('ABSPATH')) { exit; }
 
-class Product_Images_Managed {
+class Acpimg_Managed {
 
 	// Some plugin features map onto a different backend model call. auto_crop
 	// asks the backend for a background cutout (mask), then crops locally.
@@ -30,7 +30,7 @@ class Product_Images_Managed {
 	// Build the POST /process body for a feature + attachment.
 	public static function build_payload($feature, $attachment_id, $extra, $tier) {
 		$bf = self::backend_feature($feature);
-		$opts = get_option('product_images_settings', []);
+		$opts = get_option('acpimg_settings', []);
 		// site + image_id + email travel with every request so the backend can
 		// key quota by site and record the per-site fixes log.
 		$payload = [
@@ -44,7 +44,7 @@ class Product_Images_Managed {
 			$payload['prompt'] = isset($extra['prompt']) ? (string) $extra['prompt'] : '';
 		} else {
 			$url = wp_get_attachment_url($attachment_id);
-			if (!$url) return new WP_Error('product_images_no_attachment', 'attachment not found');
+			if (!$url) return new WP_Error('acpimg_no_attachment', 'attachment not found');
 			$payload['image_url'] = $url;
 		}
 		if ($bf === 'enhance') {
@@ -57,22 +57,22 @@ class Product_Images_Managed {
 	public static function start($feature, $attachment_id, $extra, $tier) {
 		$payload = self::build_payload($feature, $attachment_id, $extra, $tier);
 		if (is_wp_error($payload)) return $payload;
-		$res = Product_Images_Provider_Xpay_Managed::post('/product-images/process', $payload);
+		$res = Acpimg_Provider_Xpay_Managed::post('/product-images/process', $payload);
 		if (is_wp_error($res)) return $res;
-		if (empty($res['prediction_id'])) return new WP_Error('product_images_no_prediction', 'no prediction id returned');
+		if (empty($res['prediction_id'])) return new WP_Error('acpimg_no_prediction', 'no prediction id returned');
 		return (string) $res['prediction_id'];
 	}
 
 	// Poll a prediction. Returns ['status'=>..., 'output'=>...] or WP_Error.
 	public static function poll($prediction_id) {
-		return Product_Images_Provider_Xpay_Managed::status($prediction_id);
+		return Acpimg_Provider_Xpay_Managed::status($prediction_id);
 	}
 
 	// Route a succeeded prediction's output to the feature's write-back.
 	public static function finish($feature, $attachment_id, $output, $tier, $extra = []) {
 		return apply_filters(
-			'product_images_finish_job',
-			new WP_Error('product_images_no_finisher', 'no finisher for ' . $feature),
+			'acpimg_finish_job',
+			new WP_Error('acpimg_no_finisher', 'no finisher for ' . $feature),
 			$feature,
 			$attachment_id,
 			$output,
@@ -85,8 +85,8 @@ class Product_Images_Managed {
 	// prediction lands within POLL_CAP_SECONDS; otherwise defers to the cron
 	// queue and returns a processing marker.
 	public static function run($feature, $attachment_id, $extra = [], $tier = 'default') {
-		if (Product_Images_Plugin::auth_mode() !== 'managed') {
-			return new WP_Error('product_images_no_auth', 'Sign in to xpay to use AI features.');
+		if (Acpimg_Plugin::auth_mode() !== 'managed') {
+			return new WP_Error('acpimg_no_auth', 'Sign in to xpay to use AI features.');
 		}
 		$pid = self::start($feature, $attachment_id, $extra, $tier);
 		if (is_wp_error($pid)) return $pid;
@@ -101,11 +101,11 @@ class Product_Images_Managed {
 				return self::finish($feature, $attachment_id, isset($st['output']) ? $st['output'] : null, $tier, $extra);
 			}
 			if ($status === 'failed') {
-				return new WP_Error('product_images_failed', isset($st['error']) ? $st['error'] : 'prediction failed');
+				return new WP_Error('acpimg_failed', isset($st['error']) ? $st['error'] : 'prediction failed');
 			}
 		}
 		// Still running, hand to the local queue so it completes on a later tick.
-		Product_Images_Job_Queue::enqueue_awaiting($attachment_id, $feature, $pid, array_merge(['tier' => $tier], $extra));
+		Acpimg_Job_Queue::enqueue_awaiting($attachment_id, $feature, $pid, array_merge(['tier' => $tier], $extra));
 		return ['status' => 'processing', 'prediction_id' => $pid];
 	}
 }

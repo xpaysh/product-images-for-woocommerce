@@ -6,9 +6,9 @@
 			e.preventDefault();
 			var $btn = $(this).prop('disabled', true).text('Opening Stripe…');
 			$.ajax({
-				url: PRODUCT_IMAGES.ajax_url,
+				url: ACPIMG.ajax_url,
 				method: 'POST',
-				data: { action: 'product_images_buy_pack', _wpnonce: PRODUCT_IMAGES.nonce, sku: 'product_images_bundle_500' }
+				data: { action: 'acpimg_buy_pack', _wpnonce: ACPIMG.nonce, sku: 'acpimg_bundle_500' }
 			}).done(function (resp) {
 				if (resp && resp.success && resp.data && resp.data.url) {
 					window.location.href = resp.data.url;

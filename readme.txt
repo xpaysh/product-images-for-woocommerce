@@ -1,4 +1,4 @@
-=== Product Images for WooCommerce ===
+=== Agentic Commerce – Product Images for WooCommerce ===
 Contributors: xpaysh
 Tags: woocommerce, product images, background remover, ai alt text, image seo
 Requires at least: 6.5
@@ -17,7 +17,7 @@ AI background removal, scene generation, upscaling and alt text, plus AI-shopper
 
 Shoppers now ask ChatGPT, Perplexity, Google AI Mode and Amazon Rufus to find and compare products for them. Before a human ever sees your store, an AI reads your product images, and it is far pickier than any web browser. Wrong format, too small, no alt text, and your product is quietly skipped.
 
-**Product Images for WooCommerce** is the first image toolkit built for that shift. It fixes what AI shoppers need, adds studio-quality AI editing (background removal, lifestyle scenes, upscaling), and keeps your store fast for humans too.
+This plugin is built for that shift to agentic commerce. It fixes what AI shoppers need, adds AI editing (background removal, lifestyle scenes, upscaling), and keeps your store fast for humans too.
 
 **⚡ Start free: run the AI Shopper Image Audit. 30 seconds, no signup, no account.** It scores every product for ChatGPT, Google AI Mode, Pinterest and Amazon Rufus, and tells you exactly what to fix.
 
@@ -49,9 +49,9 @@ Connect once and unlock studio-grade editing, run on our managed AI so there is 
 
 Your images may be perfectly optimised for humans and still invisible to the assistant doing the shopping. This plugin closes that gap.
 
-= 🤝 Plays nicely with Smush, EWWW, Imagify and Jetpack Boost =
+= 🤝 Works alongside your image-optimization plugins =
 
-Those plugins make your images **load** fast. This one makes them **get found and recommended** by AI shoppers. It sits alongside them, detects their CDN, and never fights over the same job.
+Image-optimization and CDN plugins compress and serve your images. This plugin adds AI editing and AI-shopper-aware delivery on top, detects an existing image CDN, and stays out of its way.
 
 = 💰 Simple pricing =
 
@@ -98,8 +98,8 @@ One run of an AI tool on one image: a background removal, a scene, a 2x/4x upsca
 = What gets sent to a third party? =
 Only when you use an AI tool: the image URL you select goes to the xpay&#10022; Commerce API, which runs the model on Replicate. Audit "explain" clicks send aggregate numbers only. Bundle purchases go through Stripe. See Third-party services above.
 
-= Will this slow down or conflict with Smush, EWWW, Imagify or Jetpack Boost? =
-No. Those compress and serve WebP/AVIF. This plugin adds AI editing plus AI-shopper delivery, detects their CDN, and stays out of their way.
+= Will this conflict with my image-optimization or CDN plugin? =
+No. Those compress and serve WebP/AVIF. This plugin adds AI editing plus AI-shopper delivery, detects an existing CDN, and stays out of the way.
 
 = Does the free AI tier really cover a real store? =
 100 edits a month covers roughly 20 to 50 typical products with one AI tool each. The $5 / 500-edit pack is for bulk one-time catalog passes.

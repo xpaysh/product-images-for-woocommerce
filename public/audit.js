@@ -4,9 +4,9 @@
 	'use strict';
 
 	var app = document.getElementById('pia-app');
-	if (!app || typeof PRODUCT_IMAGES === 'undefined') return;
+	if (!app || typeof ACPIMG === 'undefined') return;
 
-	var CFG = PRODUCT_IMAGES;
+	var CFG = ACPIMG;
 	var connectUrl = app.getAttribute('data-connect') || '';
 	var isManaged = app.getAttribute('data-managed') === '1';
 
@@ -229,7 +229,7 @@
 
 	// Progressive scan loop.
 	function scan(offset) {
-		return ajax('product_images_audit_scan', { offset: offset, limit: 12 }).then(function (res) {
+		return ajax('acpimg_audit_scan', { offset: offset, limit: 12 }).then(function (res) {
 			if (!res || !res.success) { progressEl.textContent = ''; return; }
 			var d = res.data;
 			if (d.total === 0) {
@@ -255,7 +255,7 @@
 			if (!agg.products) return;
 			explainBtn.disabled = true;
 			explainBtn.textContent = 'Reading your store…';
-			ajax('product_images_audit_explain', {
+			ajax('acpimg_audit_explain', {
 				products: agg.products,
 				score: agg.products ? Math.round(agg.scoreSum / agg.products) : 0,
 				issues: { chatgpt: agg.chatgpt, size: agg.size, alt: agg.alt, pinterest: agg.pinterest }
@@ -278,7 +278,7 @@
 		btn.disabled = true; btn.textContent = '…';
 		var issues = { chatgpt: 0, size: 0, alt: 0, pinterest: 0 };
 		(row.issues || []).forEach(function (k) { if (issues[k] != null) issues[k] = 1; });
-		ajax('product_images_audit_explain', { scope: 'product', products: 1, score: row.score, issues: issues }).then(function (res) {
+		ajax('acpimg_audit_explain', { scope: 'product', products: 1, score: row.score, issues: issues }).then(function (res) {
 			btn.disabled = false; btn.textContent = 'Why?';
 			var d = res && res.data;
 			var out = el('div', 'pia-why-out');

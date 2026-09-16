@@ -5,12 +5,12 @@ if (!defined('ABSPATH')) { exit; }
 // Wrapped in a function so template locals live in function scope, not file
 // (global) scope — satisfies PluginCheck's global-prefix rule. Guarded because
 // a block can render many times per request.
-if (!function_exists('product_images_render_variation_flipper')) {
+if (!function_exists('acpimg_render_variation_flipper')) {
 	/**
 	 * @param array $attributes Block attributes.
 	 * @return void
 	 */
-	function product_images_render_variation_flipper($attributes) {
+	function acpimg_render_variation_flipper($attributes) {
 		$pid = isset($attributes['productId']) ? (int) $attributes['productId'] : 0;
 		if (!$pid || !function_exists('wc_get_product')) return;
 		$product = wc_get_product($pid);
@@ -34,4 +34,4 @@ if (!function_exists('product_images_render_variation_flipper')) {
 	}
 }
 
-product_images_render_variation_flipper(isset($attributes) ? $attributes : []);
+acpimg_render_variation_flipper(isset($attributes) ? $attributes : []);

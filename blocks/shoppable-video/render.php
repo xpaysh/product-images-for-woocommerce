@@ -5,17 +5,17 @@ if (!defined('ABSPATH')) { exit; }
 // Wrapped in a function so template locals live in function scope, not file
 // (global) scope — satisfies PluginCheck's global-prefix rule. Guarded because
 // a block can render many times per request.
-if (!function_exists('product_images_render_shoppable_video')) {
+if (!function_exists('acpimg_render_shoppable_video')) {
 	/**
 	 * @param array $attributes Block attributes.
 	 * @return void
 	 */
-	function product_images_render_shoppable_video($attributes) {
+	function acpimg_render_shoppable_video($attributes) {
 		$video = isset($attributes['videoUrl']) ? $attributes['videoUrl'] : '';
 		if (!$video) return;
 		$poster = isset($attributes['posterUrl']) ? $attributes['posterUrl'] : '';
 		$product_id = isset($attributes['productId']) ? (int) $attributes['productId'] : 0;
-		$label = isset($attributes['overlayLabel']) ? $attributes['overlayLabel'] : __('Add to cart', 'product-images-for-woocommerce');
+		$label = isset($attributes['overlayLabel']) ? $attributes['overlayLabel'] : __('Add to cart', 'agentic-commerce-product-images');
 		$add_url = $product_id ? add_query_arg('add-to-cart', $product_id, wc_get_cart_url()) : '#';
 		?>
 		<div class="product-images-shoppable-video">
@@ -30,4 +30,4 @@ if (!function_exists('product_images_render_shoppable_video')) {
 	}
 }
 
-product_images_render_shoppable_video(isset($attributes) ? $attributes : []);
+acpimg_render_shoppable_video(isset($attributes) ? $attributes : []);

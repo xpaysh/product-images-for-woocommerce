@@ -10,7 +10,7 @@
 // is detected; falls back gracefully when no sibling JPEG/PNG exists.
 if (!defined('ABSPATH')) { exit; }
 
-class Product_Images_Format_Aware_Delivery {
+class Acpimg_Format_Aware_Delivery {
 
 	private static $ai_uas = [
 		'ChatGPT-User', 'OpenAI', 'GPTBot', 'OAI-SearchBot',
@@ -50,7 +50,9 @@ class Product_Images_Format_Aware_Delivery {
 	public static function maybe_rewrite_content($content) {
 		if (!self::is_ai_shopper()) return $content;
 		return preg_replace_callback('#https?://[^\s\'"]+\.(webp|avif)#i', function ($m) {
-			return self::to_jpeg_or_png($m[0]);
+			// esc_url() the injected replacement: this return value flows back
+			// into the_content, which WordPress outputs directly.
+			return esc_url(self::to_jpeg_or_png($m[0]));
 		}, $content);
 	}
 
@@ -61,7 +63,7 @@ class Product_Images_Format_Aware_Delivery {
 		foreach (['.jpg', '.jpeg', '.png'] as $ext) {
 			$candidate = $base . $ext;
 			// Quick HEAD probe with a short cache.
-			$cache_key = 'product_images_sibling_' . md5($candidate);
+			$cache_key = 'acpimg_sibling_' . md5($candidate);
 			$hit = get_transient($cache_key);
 			if ($hit === 'yes') return $candidate;
 			if ($hit === 'no') continue;

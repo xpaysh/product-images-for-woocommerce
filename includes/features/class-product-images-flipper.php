@@ -4,7 +4,7 @@
 // images when present; falls back to the 2nd gallery image.
 if (!defined('ABSPATH')) { exit; }
 
-class Product_Images_Flipper {
+class Acpimg_Flipper {
 	public static function boot() {
 		add_action('wp_enqueue_scripts', [__CLASS__, 'assets']);
 		add_filter('woocommerce_loop_product_link', [__CLASS__, 'attach_swap_image'], 10, 2);
@@ -12,10 +12,10 @@ class Product_Images_Flipper {
 
 	public static function assets() {
 		if (!class_exists('WooCommerce')) return;
-		$opts = get_option('product_images_settings', []);
+		$opts = get_option('acpimg_settings', []);
 		if (!empty($opts['flipper_disabled'])) return;
-		wp_enqueue_style('product-images-flipper', PRODUCT_IMAGES_URL . 'public/flipper.css', [], PRODUCT_IMAGES_VERSION);
-		wp_enqueue_script('product-images-flipper', PRODUCT_IMAGES_URL . 'public/flipper.js', [], PRODUCT_IMAGES_VERSION, true);
+		wp_enqueue_style('acpimg-flipper', ACPIMG_URL . 'public/flipper.css', [], ACPIMG_VERSION);
+		wp_enqueue_script('acpimg-flipper', ACPIMG_URL . 'public/flipper.js', [], ACPIMG_VERSION, true);
 	}
 
 	// Attach a data-attr with the swap-image URL so the JS can hotswap on hover.

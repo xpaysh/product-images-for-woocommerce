@@ -1,12 +1,12 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "product-images/variation-flipper",
+	"name": "acpimg/variation-flipper",
 	"title": "Variation Flipper",
 	"category": "woocommerce",
 	"icon": "images-alt2",
 	"description": "Block-theme variation hover-swap.",
-	"textdomain": "product-images-for-woocommerce",
+	"textdomain": "agentic-commerce-product-images",
 	"attributes": {
 		"productId": { "type": "number", "default": 0 }
 	},

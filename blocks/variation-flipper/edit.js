@@ -3,7 +3,7 @@
 	var el = wp.element.createElement;
 	var useBlockProps = wp.blockEditor.useBlockProps;
 	var TextControl = wp.components.TextControl;
-	wp.blocks.registerBlockType('product-images/variation-flipper', {
+	wp.blocks.registerBlockType('acpimg/variation-flipper', {
 		edit: function (props) {
 			return el('div', useBlockProps(),
 				el(TextControl, {

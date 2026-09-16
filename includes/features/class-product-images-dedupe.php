@@ -4,10 +4,10 @@
 // that finds duplicates by Hamming distance.
 if (!defined('ABSPATH')) { exit; }
 
-class Product_Images_Dedupe {
+class Acpimg_Dedupe {
 	public static function boot() {
 		add_action('add_attachment', [__CLASS__, 'hash_on_upload']);
-		add_action('wp_ajax_product_images_dedupe_scan', [__CLASS__, 'ajax_scan']);
+		add_action('wp_ajax_acpimg_dedupe_scan', [__CLASS__, 'ajax_scan']);
 	}
 
 	public static function hash_on_upload($id) {
@@ -15,12 +15,12 @@ class Product_Images_Dedupe {
 		if (!$path || !file_exists($path)) return;
 		$mime = get_post_mime_type($id);
 		if (!$mime || strpos($mime, 'image/') !== 0) return;
-		$hash = Product_Images_Perceptual_Hash::dhash($path);
-		if ($hash) update_post_meta($id, '_product_images_phash', $hash);
+		$hash = Acpimg_Perceptual_Hash::dhash($path);
+		if ($hash) update_post_meta($id, '_acpimg_phash', $hash);
 	}
 
 	public static function ajax_scan() {
-		check_ajax_referer('product_images_action', '_wpnonce');
+		check_ajax_referer('acpimg_action', '_wpnonce');
 		if (!current_user_can('manage_options')) wp_send_json_error(['error' => 'forbidden'], 403);
 		global $wpdb;
 		// %i identifier placeholder (WP 6.2+); prepare() inlined so PluginCheck's
@@ -29,14 +29,14 @@ class Product_Images_Dedupe {
 		$rows = $wpdb->get_results($wpdb->prepare(
 			"SELECT post_id, meta_value AS hash FROM %i WHERE meta_key = %s LIMIT %d",
 			$wpdb->postmeta,
-			'_product_images_phash',
+			'_acpimg_phash',
 			2000
 		));
 		$groups = [];
 		foreach ($rows as $r) {
 			$matched = false;
 			foreach ($groups as &$g) {
-				if (Product_Images_Perceptual_Hash::distance($g['hash'], $r->hash) < 8) {
+				if (Acpimg_Perceptual_Hash::distance($g['hash'], $r->hash) < 8) {
 					$g['ids'][] = (int) $r->post_id;
 					$matched = true;
 					break;
